@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import { favoriteApi } from '../services/api'
 import { useAuthStore } from '../store/useAuthStore'
-import PropertyListItem from '../components/ui/PropertyListItem'
+import PropertyCard3D from '../components/3d/PropertyCard3D'
 import Skeleton from '../components/ui/Skeleton'
 
 export default function Favorites() {
@@ -17,33 +17,54 @@ export default function Favorites() {
 
   if (!isAuthenticated) {
     return (
-      <div className="pt-32 text-center pb-20 bg-[#080a0f] min-h-screen">
-        <p className="text-[#96a1b4] mb-4">Please login to view your saved properties</p>
-        <Link to="/login" className="btn-primary">Login</Link>
+      <div className="pt-32 text-center pb-28 bg-[#05070b] min-h-screen px-4">
+        <div className="w-16 h-16 rounded-full bg-[#0e131d] border border-[#20293a] flex items-center justify-center mx-auto mb-4 text-[#60a5fa]">
+          <Heart size={28} />
+        </div>
+        <h1 className="text-xl font-extrabold text-[#f4f7fc] mb-2">Saved</h1>
+        <p className="text-[#94a3b8] text-sm mb-5">Please sign in to view your liked properties</p>
+        <Link to="/login" className="btn-primary">Sign in</Link>
       </div>
     )
   }
 
   return (
-    <div className="pt-16 min-h-screen bg-[#080a0f] pb-16">
-      <div className="max-w-5xl mx-auto px-6 py-10">
-        <div className="mb-6">
-          <p className="estate-eyebrow mb-1">Watchlist</p>
-          <h1 className="text-2xl font-extrabold text-[#f3f5f8]">My Favorites</h1>
-          <p className="text-[#96a1b4] text-sm">Properties you've saved for later</p>
+    <div className="pt-16 min-h-screen bg-[#05070b] pb-28">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+        <div className="mb-6 flex items-end justify-between">
+          <div>
+            <p className="estate-eyebrow mb-1">Watchlist</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#f4f7fc]">Saved</h1>
+            <p className="text-[#94a3b8] text-xs sm:text-sm mt-0.5">
+              {properties?.length ? `${properties.length} liked ${properties.length === 1 ? 'property' : 'properties'}` : 'Properties you tap the heart on'}
+            </p>
+          </div>
+          {properties?.length > 0 && (
+            <Link to="/properties" className="estate-text-link text-xs">
+              Browse more
+            </Link>
+          )}
         </div>
 
         {isLoading ? (
-          <div className="space-y-3">{Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-48 rounded-xl" />)}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-72 rounded-2xl" />)}
+          </div>
         ) : !properties?.length ? (
-          <div className="text-center py-20 bg-[#10141d] border border-[#222939] rounded-2xl">
-            <Heart size={40} className="text-[#657086] mx-auto mb-4" />
-            <p className="text-[#96a1b4] mb-4">You haven't saved any properties yet.</p>
-            <Link to="/properties" className="btn-primary">Browse Properties</Link>
+          /* Empty state matching video 01:10 */
+          <div className="text-center py-24 bg-[#0e131d] border border-[#20293a] rounded-2xl px-6">
+            <div className="w-16 h-16 rounded-full bg-[#161d2b] border border-[#20293a] flex items-center justify-center mx-auto mb-4 text-[#60a5fa]">
+              <Heart size={28} />
+            </div>
+            <h2 className="text-lg font-extrabold text-[#f4f7fc] mb-1">Nothing saved yet</h2>
+            <p className="text-[#94a3b8] text-sm mb-5">Tap the heart on any property to save it here.</p>
+            <Link to="/properties" className="text-sm font-bold text-[#60a5fa] hover:text-[#93c5fd] transition-colors">
+              Browse properties
+            </Link>
           </div>
         ) : (
-          <div className="space-y-4">
-            {properties.map((p) => <PropertyListItem key={p.id} property={p} />)}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {properties.map((p) => <PropertyCard3D key={p.id} property={p} />)}
           </div>
         )}
       </div>

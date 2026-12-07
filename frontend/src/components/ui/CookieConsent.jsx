@@ -34,24 +34,24 @@ export default function CookieConsent() {
           transition={{ duration: 0.4, ease: 'easeOut' }}
           className="fixed bottom-4 left-4 right-4 md:left-6 md:right-auto md:max-w-md z-[9999]"
         >
-          <div className="bg-[#10141d]/95 backdrop-blur-md border border-[#222939] rounded-2xl shadow-2xl shadow-black/60 p-5 md:p-6 text-[#f3f5f8] relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#f59e0b]" />
+          <div className="bg-[#0e131d]/95 backdrop-blur-md border border-[#20293a] rounded-2xl shadow-2xl shadow-black/60 p-5 md:p-6 text-[#f4f7fc] relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#3b82f6]" />
 
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 bg-[#f59e0b]/15 border border-[#f59e0b]/30 text-[#f59e0b] rounded-xl flex-shrink-0 mt-0.5">
+              <div className="p-2.5 bg-[#3b82f6]/15 border border-[#3b82f6]/30 text-[#3b82f6] rounded-xl flex-shrink-0 mt-0.5">
                 <Cookie className="w-6 h-6" />
               </div>
 
               <div className="flex-1 pr-4">
-                <div className="flex items-center gap-1.5 font-bold text-[#f3f5f8] text-base mb-1">
+                <div className="flex items-center gap-1.5 font-bold text-[#f4f7fc] text-base mb-1">
                   <span>We value your privacy</span>
                   <ShieldCheck className="w-4 h-4 text-emerald-400 inline-block" />
                 </div>
-                <p className="text-xs md:text-sm text-[#96a1b4] leading-relaxed mb-4">
+                <p className="text-xs md:text-sm text-[#94a3b8] leading-relaxed mb-4">
                   Bharat Properties uses cookies and similar technologies to enhance your browsing experience, deliver personalized property recommendations, and analyze traffic.{' '}
                   <Link
                     to="/privacy"
-                    className="text-[#f59e0b] hover:text-[#fbbf24] underline font-medium"
+                    className="text-[#3b82f6] hover:text-[#60a5fa] underline font-medium"
                   >
                     Privacy Policy
                   </Link>
@@ -67,7 +67,7 @@ export default function CookieConsent() {
 
                   <button
                     onClick={handleDecline}
-                    className="py-2.5 px-4 text-sm font-semibold text-[#96a1b4] hover:text-[#f3f5f8] bg-[#181e2b] hover:bg-[#222939] border border-[#222939] rounded-lg transition-colors text-center"
+                    className="py-2.5 px-4 text-sm font-semibold text-[#94a3b8] hover:text-[#f4f7fc] bg-[#161d2b] hover:bg-[#20293a] border border-[#20293a] rounded-lg transition-colors text-center"
                   >
                     Essential Only
                   </button>
@@ -76,7 +76,7 @@ export default function CookieConsent() {
 
               <button
                 onClick={handleDecline}
-                className="text-[#657086] hover:text-[#f3f5f8] p-1 rounded-lg hover:bg-[#181e2b] transition-colors"
+                className="text-[#64748b] hover:text-[#f4f7fc] p-1 rounded-lg hover:bg-[#161d2b] transition-colors"
                 aria-label="Close cookie consent banner"
               >
                 <X className="w-4 h-4" />

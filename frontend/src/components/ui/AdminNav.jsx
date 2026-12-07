@@ -19,7 +19,7 @@ export default function AdminNav() {
   ]
 
   return (
-    <div className="bg-[#080a0f]/90 backdrop-blur-md border-b border-[#222939] sticky top-16 z-30 mb-6">
+    <div className="bg-[#05070b]/90 backdrop-blur-md border-b border-[#20293a] sticky top-16 z-30 mb-6">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-2 overflow-x-auto py-2.5 scrollbar-none">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           {links.map((item) => {
@@ -33,8 +33,8 @@ export default function AdminNav() {
                 to={item.href}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#f59e0b] text-[#080a0f]'
-                    : 'text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]'
+                    ? 'bg-[#3b82f6] text-white'
+                    : 'text-[#94a3b8] hover:text-[#f4f7fc] hover:bg-[#161d2b]'
                 }`}
               >
                 <Icon size={16} />

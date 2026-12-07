@@ -39,7 +39,7 @@ export default function GoogleAuthButton({ redirect = '/' }) {
           width="320"
         />
       </div>
-      {loading && <p className="text-center text-xs text-[#96a1b4]">Signing in with Google…</p>}
+      {loading && <p className="text-center text-xs text-[#94a3b8]">Signing in with Google…</p>}
     </div>
   )
 }

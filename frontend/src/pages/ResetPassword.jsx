@@ -58,18 +58,18 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080a0f] flex items-center justify-center px-4 pt-20 pb-12">
+    <div className="min-h-screen bg-[#05070b] flex items-center justify-center px-4 pt-20 pb-12">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-[#10141d] border border-[#222939] rounded-2xl shadow-2xl shadow-black/50 p-8 w-full max-w-md"
+        className="bg-[#0e131d] border border-[#20293a] rounded-2xl shadow-2xl shadow-black/50 p-8 w-full max-w-md"
       >
         <div className="text-center mb-6">
-          <div className="w-12 h-12 bg-[#f59e0b] rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-amber-500/20">
-            <Building2 size={24} className="text-[#080a0f]" />
+          <div className="w-12 h-12 bg-[#3b82f6] rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/20">
+            <Building2 size={24} className="text-white" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#f3f5f8]">Set a New Password</h1>
-          <p className="text-[#96a1b4] text-sm mt-1">Choose a strong password for your account</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#f4f7fc]">Set a New Password</h1>
+          <p className="text-[#94a3b8] text-sm mt-1">Choose a strong password for your account</p>
         </div>
 
         {success ? (
@@ -77,7 +77,7 @@ export default function ResetPassword() {
             <div className="w-14 h-14 bg-emerald-500/15 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto">
               <CheckCircle2 size={28} className="text-emerald-400" />
             </div>
-            <p className="text-sm text-[#96a1b4]">Password reset successful! Redirecting you now…</p>
+            <p className="text-sm text-[#94a3b8]">Password reset successful! Redirecting you now…</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -85,7 +85,7 @@ export default function ResetPassword() {
 
             {!paramToken && (
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Reset Code</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">Reset Code</label>
                 <div className="relative">
                   <input
                     type="text"
@@ -95,14 +95,14 @@ export default function ResetPassword() {
                     className="input-field pl-10 font-mono text-xs"
                     placeholder="Paste the reset code from your email"
                   />
-                  <KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#657086]" />
+                  <KeyRound size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748b]" />
                 </div>
-                <p className="text-xs text-[#657086] mt-1">Copy and paste the code from your password reset email.</p>
+                <p className="text-xs text-[#64748b] mt-1">Copy and paste the code from your password reset email.</p>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">New Password</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">New Password</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -114,14 +114,14 @@ export default function ResetPassword() {
                   placeholder="At least 6 characters"
                 />
                 <button type="button" onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657086] hover:text-[#f3f5f8]">
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748b] hover:text-[#f4f7fc]">
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Confirm New Password</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">Confirm New Password</label>
               <input
                 type={showPw ? 'text' : 'password'}
                 required
@@ -138,7 +138,7 @@ export default function ResetPassword() {
           </form>
         )}
 
-        <Link to="/login" className="flex items-center justify-center gap-1.5 text-sm text-[#96a1b4] hover:text-[#f3f5f8] mt-6">
+        <Link to="/login" className="flex items-center justify-center gap-1.5 text-sm text-[#94a3b8] hover:text-[#f4f7fc] mt-6">
           Back to Sign In
         </Link>
       </motion.div>

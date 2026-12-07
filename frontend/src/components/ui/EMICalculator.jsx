@@ -35,52 +35,52 @@ export default function EMICalculator({ price }) {
     { name: 'Principal', value: loanAmount },
     { name: 'Interest', value: Math.max(totalInterest, 0) },
   ]
-  const COLORS = ['#F59E0B', '#38BDF8']
+  const COLORS = ['#3B82F6', '#38BDF8']
 
   return (
-    <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6">
-      <h2 className="font-bold text-[#f3f5f8] mb-1 flex items-center gap-2">
-        <Calculator size={18} className="text-[#f59e0b]" /> EMI Calculator
+    <div className="bg-[#0e131d] border border-[#20293a] rounded-2xl p-6">
+      <h2 className="font-bold text-[#f4f7fc] mb-1 flex items-center gap-2">
+        <Calculator size={18} className="text-[#3b82f6]" /> EMI Calculator
       </h2>
-      <p className="text-[#96a1b4] text-xs mb-5">Estimate your monthly home loan installment</p>
+      <p className="text-[#94a3b8] text-xs mb-5">Estimate your monthly home loan installment</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Inputs */}
         <div className="space-y-5">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-[#96a1b4]">Loan Amount</label>
-              <span className="text-sm font-bold text-[#f59e0b]">{formatCompact(loanAmount)}</span>
+              <label className="text-sm font-medium text-[#94a3b8]">Loan Amount</label>
+              <span className="text-sm font-bold text-[#3b82f6]">{formatCompact(loanAmount)}</span>
             </div>
             <input
               type="range" min={100000} max={Math.max(price, 100000)} step={50000}
               value={loanAmount} onChange={(e) => setLoanAmount(Number(e.target.value))}
-              className="w-full accent-[#f59e0b]"
+              className="w-full accent-[#3b82f6]"
             />
-            <p className="text-xs text-[#657086] mt-1">Down payment: {formatCompact(Math.max(downPayment, 0))}</p>
+            <p className="text-xs text-[#64748b] mt-1">Down payment: {formatCompact(Math.max(downPayment, 0))}</p>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-[#96a1b4]">Interest Rate</label>
-              <span className="text-sm font-bold text-[#f59e0b]">{rate.toFixed(2)}%</span>
+              <label className="text-sm font-medium text-[#94a3b8]">Interest Rate</label>
+              <span className="text-sm font-bold text-[#3b82f6]">{rate.toFixed(2)}%</span>
             </div>
             <input
               type="range" min={6} max={15} step={0.05}
               value={rate} onChange={(e) => setRate(Number(e.target.value))}
-              className="w-full accent-[#f59e0b]"
+              className="w-full accent-[#3b82f6]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-[#96a1b4]">Loan Tenure</label>
-              <span className="text-sm font-bold text-[#f59e0b]">{years} yrs</span>
+              <label className="text-sm font-medium text-[#94a3b8]">Loan Tenure</label>
+              <span className="text-sm font-bold text-[#3b82f6]">{years} yrs</span>
             </div>
             <input
               type="range" min={1} max={30} step={1}
               value={years} onChange={(e) => setYears(Number(e.target.value))}
-              className="w-full accent-[#f59e0b]"
+              className="w-full accent-[#3b82f6]"
             />
           </div>
         </div>
@@ -93,33 +93,33 @@ export default function EMICalculator({ price }) {
                 {chartData.map((entry, i) => <Cell key={entry.name} fill={COLORS[i]} stroke="none" />)}
               </Pie>
               <Tooltip
-                contentStyle={{ backgroundColor: '#10141d', borderColor: '#222939', color: '#f3f5f8', borderRadius: '8px' }}
-                itemStyle={{ color: '#f3f5f8' }}
+                contentStyle={{ backgroundColor: '#0e131d', borderColor: '#20293a', color: '#f4f7fc', borderRadius: '8px' }}
+                itemStyle={{ color: '#f4f7fc' }}
                 formatter={(v) => formatCompact(v)}
               />
             </PieChart>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-[10px] text-[#657086] uppercase tracking-wider font-bold">Monthly EMI</span>
-              <span className="text-lg font-extrabold text-[#f3f5f8]">{formatRupee(emi)}</span>
+              <span className="text-[10px] text-[#64748b] uppercase tracking-wider font-bold">Monthly EMI</span>
+              <span className="text-lg font-extrabold text-[#f4f7fc]">{formatRupee(emi)}</span>
             </div>
           </div>
 
           <div className="flex gap-4 mt-4 text-xs">
-            <span className="flex items-center gap-1.5 text-[#96a1b4]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block" /> Principal {formatCompact(loanAmount)}
+            <span className="flex items-center gap-1.5 text-[#94a3b8]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#3b82f6] inline-block" /> Principal {formatCompact(loanAmount)}
             </span>
-            <span className="flex items-center gap-1.5 text-[#96a1b4]">
+            <span className="flex items-center gap-1.5 text-[#94a3b8]">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" /> Interest {formatCompact(Math.max(totalInterest, 0))}
             </span>
           </div>
 
-          <p className="text-xs text-[#96a1b4] mt-3">
-            Total Payment: <span className="font-bold text-[#f3f5f8]">{formatCompact(totalPayment)}</span>
+          <p className="text-xs text-[#94a3b8] mt-3">
+            Total Payment: <span className="font-bold text-[#f4f7fc]">{formatCompact(totalPayment)}</span>
           </p>
         </div>
       </div>
 
-      <p className="text-[11px] text-[#657086] mt-5 pt-4 border-t border-[#222939]">
+      <p className="text-[11px] text-[#64748b] mt-5 pt-4 border-t border-[#20293a]">
         This is an indicative estimate only, not a loan offer. Actual EMI, interest rate, and eligibility depend on the lender and your credit profile.
       </p>
     </div>

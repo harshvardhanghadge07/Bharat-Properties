@@ -77,44 +77,44 @@ export default function Properties() {
         <h1>A space for every chapter.</h1>
         <p>Discover homes, land, and new possibilities across India.</p>
       </div>
-      <div className="bg-[#080a0f]/90 backdrop-blur-md border-y border-[#222939] sticky top-16 z-30">
+      <div className="bg-[#05070b]/90 backdrop-blur-md border-y border-[#20293a] sticky top-16 z-30">
         <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="flex items-center gap-2 px-4 py-2 bg-[#10141d] border border-[#222939] rounded-lg text-sm font-semibold text-[#f3f5f8] hover:border-[#f59e0b]/50 transition-colors w-full sm:w-auto justify-center sm:justify-start"
+              className="flex items-center gap-2 px-4 py-2 bg-[#0e131d] border border-[#20293a] rounded-lg text-sm font-semibold text-[#f4f7fc] hover:border-[#3b82f6]/50 transition-colors w-full sm:w-auto justify-center sm:justify-start"
             >
-              <SlidersHorizontal size={15} className="text-[#f59e0b]" />
+              <SlidersHorizontal size={15} className="text-[#3b82f6]" />
               Filters
               {activeCount > 0 && (
-                <span className="w-5 h-5 bg-[#f59e0b] text-[#080a0f] text-xs font-extrabold rounded-full flex items-center justify-center">{activeCount}</span>
+                <span className="w-5 h-5 bg-[#3b82f6] text-white text-xs font-extrabold rounded-full flex items-center justify-center">{activeCount}</span>
               )}
             </button>
             {activeCount > 0 && (
-              <button onClick={clearAll} className="text-xs text-[#96a1b4] hover:text-[#f59e0b] flex items-center gap-1 shrink-0 font-semibold">
+              <button onClick={clearAll} className="text-xs text-[#94a3b8] hover:text-[#3b82f6] flex items-center gap-1 shrink-0 font-semibold">
                 <X size={12} /> Clear all
               </button>
             )}
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-2 text-sm text-[#96a1b4] w-full sm:w-auto">
+          <div className="flex items-center justify-between sm:justify-end gap-2 text-sm text-[#94a3b8] w-full sm:w-auto">
             {!isLoading && !isError && <span className="hidden sm:inline-block whitespace-nowrap font-medium">{data?.pagination?.total || 0} properties</span>}
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <select
                 aria-label="Sort properties"
                 value={filters.sort}
                 onChange={(e) => setFilter('sort', e.target.value)}
-                className="flex-1 sm:flex-none bg-[#10141d] border border-[#222939] text-[#f3f5f8] rounded-lg px-3 py-2 sm:py-1.5 text-sm font-medium focus:outline-none focus:border-[#f59e0b]"
+                className="flex-1 sm:flex-none bg-[#0e131d] border border-[#20293a] text-[#f4f7fc] rounded-lg px-3 py-2 sm:py-1.5 text-sm font-medium focus:outline-none focus:border-[#3b82f6]"
               >
                 <option value="createdAt">Newest First</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
               </select>
-              <div className="flex border border-[#222939] bg-[#10141d] rounded-lg overflow-hidden shrink-0">
-                <button onClick={() => setViewMode('grid')} className={`p-2.5 sm:p-2 transition-colors ${viewMode === 'grid' ? 'bg-[#f59e0b] text-[#080a0f]' : 'text-[#96a1b4] hover:bg-[#181e2b]'}`} title="Grid View">
+              <div className="flex border border-[#20293a] bg-[#0e131d] rounded-lg overflow-hidden shrink-0">
+                <button onClick={() => setViewMode('grid')} className={`p-2.5 sm:p-2 transition-colors ${viewMode === 'grid' ? 'bg-[#3b82f6] text-white' : 'text-[#94a3b8] hover:bg-[#161d2b]'}`} title="Grid View">
                   <Grid3x3 size={16} className="sm:w-[15px] sm:h-[15px]" />
                 </button>
-                <button onClick={() => setViewMode('list')} className={`p-2.5 sm:p-2 transition-colors ${viewMode === 'list' ? 'bg-[#f59e0b] text-[#080a0f]' : 'text-[#96a1b4] hover:bg-[#181e2b]'}`} title="List View">
+                <button onClick={() => setViewMode('list')} className={`p-2.5 sm:p-2 transition-colors ${viewMode === 'list' ? 'bg-[#3b82f6] text-white' : 'text-[#94a3b8] hover:bg-[#161d2b]'}`} title="List View">
                   <List size={16} className="sm:w-[15px] sm:h-[15px]" />
                 </button>
               </div>
@@ -133,20 +133,20 @@ export default function Properties() {
               transition={{ duration: 0.2 }}
               className="shrink-0 lg:w-[280px] w-full"
             >
-              <div className="bg-[#10141d] rounded-2xl border border-[#222939] p-5 w-full lg:w-[280px] space-y-6 lg:sticky lg:top-32 mb-6 lg:mb-0">
+              <div className="bg-[#0e131d] rounded-2xl border border-[#20293a] p-5 w-full lg:w-[280px] space-y-6 lg:sticky lg:top-32 mb-6 lg:mb-0">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-[#f3f5f8]">Filters</h3>
-                  <button onClick={() => setSidebarOpen(false)} className="text-[#657086] hover:text-[#f3f5f8] lg:hidden">
+                  <h3 className="font-bold text-[#f4f7fc]">Filters</h3>
+                  <button onClick={() => setSidebarOpen(false)} className="text-[#64748b] hover:text-[#f4f7fc] lg:hidden">
                     <X size={18} />
                   </button>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#657086] mb-2">State</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-2">State</label>
                   <select
                     value={filters.state}
                     onChange={(e) => setFilters({ state: e.target.value, city: '' })}
-                    className="w-full bg-[#181e2b] border border-[#222939] text-[#f3f5f8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#f59e0b]"
+                    className="w-full bg-[#161d2b] border border-[#20293a] text-[#f4f7fc] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#3b82f6]"
                   >
                     <option value="">All States</option>
                     {ALL_STATES.map((st) => (
@@ -156,8 +156,8 @@ export default function Properties() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#657086] mb-2">City</label>
-                  <div className="bg-[#181e2b] border border-[#222939] rounded-lg focus-within:border-[#f59e0b]">
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-2">City</label>
+                  <div className="bg-[#161d2b] border border-[#20293a] rounded-lg focus-within:border-[#3b82f6]">
                     <CityAutocomplete
                       value={filters.city}
                       onChange={(val) => setFilter('city', val)}
@@ -168,11 +168,11 @@ export default function Properties() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#657086] mb-2">Property Type</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-2">Property Type</label>
                   <select
                     value={filters.type}
                     onChange={(e) => setFilter('type', e.target.value)}
-                    className="w-full bg-[#181e2b] border border-[#222939] text-[#f3f5f8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#f59e0b]"
+                    className="w-full bg-[#161d2b] border border-[#20293a] text-[#f4f7fc] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#3b82f6]"
                   >
                     <option value="">All Types</option>
                     {PROPERTY_TYPES.map((t) => (
@@ -182,7 +182,7 @@ export default function Properties() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#657086] mb-2">Price Range</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-2">Price Range</label>
                   <div className="space-y-2">
                     {PRICE_RANGES.map((r, i) => {
                       const active = filters.minPrice === String(r.min) && filters.maxPrice === String(r.max)
@@ -198,8 +198,8 @@ export default function Properties() {
                           }}
                           className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
                             active
-                              ? 'bg-[#f59e0b]/15 text-[#fbbf24] border border-[#f59e0b]/40'
-                              : 'text-[#96a1b4] hover:bg-[#181e2b] hover:text-[#f3f5f8] border border-[#222939]'
+                              ? 'bg-[#3b82f6]/15 text-[#60a5fa] border border-[#3b82f6]/40'
+                              : 'text-[#94a3b8] hover:bg-[#161d2b] hover:text-[#f4f7fc] border border-[#20293a]'
                           }`}
                         >
                           {r.label}
@@ -210,7 +210,7 @@ export default function Properties() {
                 </div>
 
                 {(!filters.type || getPropertyConfig(filters.type).bedrooms) && <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#657086] mb-2">Bedrooms</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-2">Bedrooms</label>
                   <div className="flex gap-2">
                     {['1', '2', '3', '4+'].map((b) => {
                       const val = b.replace('+', '')
@@ -221,8 +221,8 @@ export default function Properties() {
                           onClick={() => setFilter('bedrooms', active ? '' : val)}
                           className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors ${
                             active
-                              ? 'bg-[#f59e0b] text-[#080a0f]'
-                              : 'border border-[#222939] bg-[#181e2b] text-[#96a1b4] hover:text-[#f3f5f8]'
+                              ? 'bg-[#3b82f6] text-white'
+                              : 'border border-[#20293a] bg-[#161d2b] text-[#94a3b8] hover:text-[#f4f7fc]'
                           }`}
                         >
                           {b} BHK
@@ -252,7 +252,7 @@ export default function Properties() {
             </div>
           ) : (
             <>
-              {isFetching && <p role="status" className="text-sm text-[#96a1b4] mb-3">Updating properties…</p>}
+              {isFetching && <p role="status" className="text-sm text-[#94a3b8] mb-3">Updating properties…</p>}
               <div aria-busy={isFetching} className={`grid gap-5 ${viewMode === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
                 {data.properties.map((p, i) => (
                   <React.Fragment key={p._id || p.id}>
@@ -271,8 +271,8 @@ export default function Properties() {
                       onClick={() => setFilter('page', pg)}
                       className={`w-10 h-10 rounded-lg text-sm font-bold transition-colors ${
                         filters.page === pg
-                          ? 'bg-[#f59e0b] text-[#080a0f]'
-                          : 'bg-[#10141d] border border-[#222939] text-[#96a1b4] hover:border-[#f59e0b]/50 hover:text-[#f3f5f8]'
+                          ? 'bg-[#3b82f6] text-white'
+                          : 'bg-[#0e131d] border border-[#20293a] text-[#94a3b8] hover:border-[#3b82f6]/50 hover:text-[#f4f7fc]'
                       }`}>
                       {pg}
                     </button>
@@ -292,8 +292,8 @@ function FilterGroup({ title, children }) {
   return (
     <div>
       <button onClick={() => setOpen(!open)} className="flex items-center justify-between w-full mb-3">
-        <span className="text-sm font-semibold text-[#f3f5f8]">{title}</span>
-        <ChevronDown size={14} className={`text-[#657086] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <span className="text-sm font-semibold text-[#f4f7fc]">{title}</span>
+        <ChevronDown size={14} className={`text-[#64748b] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && children}
     </div>

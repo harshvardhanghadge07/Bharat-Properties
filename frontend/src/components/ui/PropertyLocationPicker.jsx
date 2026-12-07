@@ -12,9 +12,9 @@ const customPinIcon = L.divIcon({
         <filter id="shadow" x="-4" y="0" width="44" height="48" filterUnits="userSpaceOnUse">
           <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.35"/>
         </filter>
-        <path g="M18 2C9.71573 2 3 8.71573 3 17C3 27.25 18 42 18 42C18 42 33 27.25 33 17C33 8.71573 26.2843 2 18 2Z" fill="#E8532A" stroke="#FFFFFF" stroke-width="2" filter="url(#shadow)"/>
+        <path d="M18 2C9.71573 2 3 8.71573 3 17C3 27.25 18 42 18 42C18 42 33 27.25 33 17C33 8.71573 26.2843 2 18 2Z" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2" filter="url(#shadow)"/>
         <circle cx="18" cy="17" r="6" fill="#FFFFFF"/>
-        <circle cx="18" cy="17" r="3" fill="#E8532A"/>
+        <circle cx="18" cy="17" r="3" fill="#3B82F6"/>
       </svg>
     </div>
   `,
@@ -231,11 +231,11 @@ export default function PropertyLocationPicker({ lat, lng, onChange, address = '
   }
 
   return (
-    <div className="border border-[#222939] rounded-xl p-3 sm:p-4 space-y-3 bg-[#181e2b]/40">
+    <div className="border border-[#20293a] rounded-xl p-3 sm:p-4 space-y-3 bg-[#161d2b]/40">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#f3f5f8]">Property Location</p>
-          <p className="text-xs text-[#96a1b4] mt-0.5">
+          <p className="text-sm font-bold text-[#f4f7fc]">Property Location</p>
+          <p className="text-xs text-[#94a3b8] mt-0.5">
             Auto-detected from address, or choose on map / use current location.
           </p>
         </div>
@@ -249,29 +249,29 @@ export default function PropertyLocationPicker({ lat, lng, onChange, address = '
               aria-controls={panelId}
               onClick={openPicker}
             >
-              <MapPin size={14} className="text-[#f59e0b]" />
+              <MapPin size={14} className="text-[#3b82f6]" />
               {hasPoint ? 'Adjust on Map' : 'Choose on Map'}
             </button>
             <button
               type="button"
               disabled={geocoding}
-              className="inline-flex items-center gap-1.5 text-xs border border-[#222939] bg-[#10141d] rounded-lg px-3 py-2 text-[#f3f5f8] hover:bg-[#181e2b] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs border border-[#20293a] bg-[#0e131d] rounded-lg px-3 py-2 text-[#f4f7fc] hover:bg-[#161d2b] disabled:opacity-50"
               onClick={() => detectFromAddress(false)}
               title="Detect coordinates from the entered address"
             >
-              <Sparkles size={14} className={geocoding ? 'animate-spin text-[#f59e0b]' : 'text-[#f59e0b]'} />
+              <Sparkles size={14} className={geocoding ? 'animate-spin text-[#3b82f6]' : 'text-[#3b82f6]'} />
               {geocoding ? 'Detecting…' : 'Locate from Address'}
             </button>
             <button
               type="button"
               disabled={locating}
-              className="inline-flex items-center gap-1.5 text-xs border border-[#222939] bg-[#10141d] rounded-lg px-3 py-2 text-[#f3f5f8] hover:bg-[#181e2b] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs border border-[#20293a] bg-[#0e131d] rounded-lg px-3 py-2 text-[#f4f7fc] hover:bg-[#161d2b] disabled:opacity-50"
               onClick={() => {
                 if (!open) openPicker()
                 locate(false)
               }}
             >
-              <LocateFixed size={14} className={locating ? 'animate-spin text-[#f59e0b]' : 'text-[#96a1b4]'} />
+              <LocateFixed size={14} className={locating ? 'animate-spin text-[#3b82f6]' : 'text-[#94a3b8]'} />
               {locating ? 'Locating…' : 'Use Current Location'}
             </button>
           </div>
@@ -279,19 +279,19 @@ export default function PropertyLocationPicker({ lat, lng, onChange, address = '
       </div>
 
       {!open && hasPoint && (
-        <div className="flex items-center justify-between bg-[#10141d] border border-[#222939] rounded-lg px-3 py-2 text-xs">
+        <div className="flex items-center justify-between bg-[#0e131d] border border-[#20293a] rounded-lg px-3 py-2 text-xs">
           <span className="text-emerald-400 font-semibold inline-flex items-center gap-1.5">
             <Check size={14} className="text-emerald-400" />
             Location set: {Number(lat).toFixed(6)}, {Number(lng).toFixed(6)}
             {detectedAddressName && (
-              <span className="text-[#96a1b4] font-normal text-[11px] truncate max-w-xs ml-1">
+              <span className="text-[#94a3b8] font-normal text-[11px] truncate max-w-xs ml-1">
                 ({detectedAddressName})
               </span>
             )}
           </span>
           <button
             type="button"
-            className="text-[#657086] hover:text-rose-400 transition-colors shrink-0"
+            className="text-[#64748b] hover:text-rose-400 transition-colors shrink-0"
             onClick={() => {
               lastGeocodedRef.current = ''
               onChange({ lat: null, lng: null })
@@ -310,9 +310,9 @@ export default function PropertyLocationPicker({ lat, lng, onChange, address = '
       )}
 
       {open && (
-        <div id={panelId} className="space-y-3 pt-2 border-t border-[#222939]">
+        <div id={panelId} className="space-y-3 pt-2 border-t border-[#20293a]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-[#96a1b4]">
+            <p className="text-xs text-[#94a3b8]">
               Tap anywhere on the map or drag the pin to fine-tune the exact location.
             </p>
             <div className="flex items-center gap-2">
@@ -320,26 +320,26 @@ export default function PropertyLocationPicker({ lat, lng, onChange, address = '
                 type="button"
                 onClick={() => detectFromAddress(false)}
                 disabled={geocoding || !address}
-                className="inline-flex items-center gap-1.5 text-xs border border-[#222939] bg-[#10141d] text-[#f3f5f8] rounded-lg px-2.5 py-1.5 hover:bg-[#181e2b] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs border border-[#20293a] bg-[#0e131d] text-[#f4f7fc] rounded-lg px-2.5 py-1.5 hover:bg-[#161d2b] disabled:opacity-50"
                 title="Detect from the address above"
               >
-                <Sparkles size={13} className={geocoding ? 'animate-spin text-[#f59e0b]' : 'text-[#f59e0b]'} />
+                <Sparkles size={13} className={geocoding ? 'animate-spin text-[#3b82f6]' : 'text-[#3b82f6]'} />
                 {geocoding ? 'Detecting…' : 'Locate from Address'}
               </button>
               <button
                 type="button"
                 onClick={() => locate(false)}
                 disabled={locating}
-                className="inline-flex items-center gap-1.5 text-xs border border-[#222939] bg-[#10141d] text-[#f3f5f8] rounded-lg px-2.5 py-1.5 hover:bg-[#181e2b] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs border border-[#20293a] bg-[#0e131d] text-[#f4f7fc] rounded-lg px-2.5 py-1.5 hover:bg-[#161d2b] disabled:opacity-50"
               >
-                <LocateFixed size={13} className={locating ? 'animate-spin text-[#f59e0b]' : 'text-[#96a1b4]'} />
+                <LocateFixed size={13} className={locating ? 'animate-spin text-[#3b82f6]' : 'text-[#94a3b8]'} />
                 {locating ? 'Locating…' : 'Use Current Location'}
               </button>
             </div>
           </div>
 
           {/* Interactive Leaflet Map */}
-          <div className="h-[340px] w-full rounded-xl overflow-hidden border border-[#222939] relative shadow-inner">
+          <div className="h-[340px] w-full rounded-xl overflow-hidden border border-[#20293a] relative shadow-inner">
             <MapContainer
               center={[mapCenter.lat, mapCenter.lng]}
               zoom={mapZoom}
@@ -383,7 +383,7 @@ export default function PropertyLocationPicker({ lat, lng, onChange, address = '
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p role="status" className="text-xs text-[#96a1b4]">
+            <p role="status" className="text-xs text-[#94a3b8]">
               {point ? (
                 <span className="text-emerald-400 font-semibold inline-flex items-center gap-1">
                   <Check size={14} className="text-emerald-400" />

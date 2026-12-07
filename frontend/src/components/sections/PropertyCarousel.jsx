@@ -59,7 +59,7 @@ export default function PropertyCarousel({ properties, total, hasMore, loadingMo
   return (
     <div ref={sectionRef} className="estate-carousel" role="region" aria-roledescription="carousel" aria-label="All properties for sale">
       <div className="estate-carousel-controls">
-        <p className="text-xs text-[#96a1b4]">{total} {total === 1 ? 'property' : 'properties'} for sale <span aria-hidden="true">·</span> Showing from {Math.min(position, properties.length)}</p>
+        <p className="text-xs text-[#94a3b8]">{total} {total === 1 ? 'property' : 'properties'} for sale <span aria-hidden="true">·</span> Showing from {Math.min(position, properties.length)}</p>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setPaused(!paused)} disabled={!canSlide && !hasMore} className="estate-carousel-control" aria-label={paused ? 'Play property slideshow' : 'Pause property slideshow'}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
           <button type="button" onClick={() => { setPaused(true); go(-1) }} disabled={!canSlide} className="estate-carousel-control" aria-label="Previous properties"><ArrowLeft size={16} /></button>
@@ -69,8 +69,8 @@ export default function PropertyCarousel({ properties, total, hasMore, loadingMo
       <div ref={railRef} className="estate-carousel-rail" onScroll={updatePosition} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }} onTouchStart={() => setPaused(true)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); setPaused(true); go(event.key === 'ArrowRight' ? 1 : -1) } }} tabIndex={0} aria-label="Swipe or use arrow keys to browse properties">
         {properties.map((property, index) => <div className="estate-carousel-slide" key={property.id} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}><PropertyCard3D property={property} uniform imageLoading={shouldLoadCarouselImage(index, position, visible) ? 'eager' : 'lazy'} /></div>)}
       </div>
-      {loadingMore && <p role="status" className="text-xs text-[#96a1b4] mt-3">Loading more properties…</p>}
-      {loadError && <div role="status" className="text-sm text-[#96a1b4] mt-3">Couldn’t load the next listings. <button type="button" onClick={() => loadMore()} disabled={loadingMore} className="underline text-[#f59e0b]">Try again</button></div>}
+      {loadingMore && <p role="status" className="text-xs text-[#94a3b8] mt-3">Loading more properties…</p>}
+      {loadError && <div role="status" className="text-sm text-[#94a3b8] mt-3">Couldn’t load the next listings. <button type="button" onClick={() => loadMore()} disabled={loadingMore} className="underline text-[#3b82f6]">Try again</button></div>}
     </div>
   )
 }

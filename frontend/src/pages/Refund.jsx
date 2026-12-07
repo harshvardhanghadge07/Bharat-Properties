@@ -19,18 +19,18 @@ const SECTIONS = [
 
 export default function Refund() {
   return (
-    <div className="pt-16 min-h-screen bg-[#080a0f] pb-16">
+    <div className="pt-16 min-h-screen bg-[#05070b] pb-16">
       <LegalNav />
       <div className="max-w-3xl mx-auto px-6 py-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-extrabold text-[#f3f5f8] mb-2">Refund & Cancellation Policy</h1>
-          <p className="text-sm text-[#657086] mb-6">Last updated: September 2026</p>
+          <h1 className="text-3xl font-extrabold text-[#f4f7fc] mb-2">Refund & Cancellation Policy</h1>
+          <p className="text-sm text-[#64748b] mb-6">Last updated: September 2026</p>
 
-          <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="bg-[#0e131d] border border-[#20293a] rounded-2xl p-6 sm:p-8 space-y-6">
             {SECTIONS.map((s) => (
               <div key={s.title}>
-                <h2 className="font-bold text-[#f3f5f8] mb-1.5">{s.title}</h2>
-                <p className="text-sm text-[#96a1b4] leading-relaxed">{s.body}</p>
+                <h2 className="font-bold text-[#f4f7fc] mb-1.5">{s.title}</h2>
+                <p className="text-sm text-[#94a3b8] leading-relaxed">{s.body}</p>
               </div>
             ))}
           </div>

@@ -7,36 +7,36 @@ import GoogleAuthButton from '../components/ui/GoogleAuthButton'
 
 export default function Register() {
   return (
-    <div className="min-h-screen bg-[#080a0f] flex items-center justify-center px-4 pt-20 pb-12">
+    <div className="min-h-screen bg-[#05070b] flex items-center justify-center px-4 pt-20 pb-12">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-[#10141d] border border-[#222939] rounded-2xl shadow-2xl shadow-black/50 p-8 w-full max-w-md"
+        className="bg-[#0e131d] border border-[#20293a] rounded-2xl shadow-2xl shadow-black/50 p-8 w-full max-w-md"
       >
         <div className="text-center mb-6">
-          <div className="w-12 h-12 bg-[#f59e0b] rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-amber-500/20">
-            <Building2 size={24} className="text-[#080a0f]" />
+          <div className="w-12 h-12 bg-[#3b82f6] rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/20">
+            <Building2 size={24} className="text-white" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#f3f5f8]">Create Account</h1>
-          <p className="text-[#96a1b4] text-sm mt-1">Join Bharat Properties today</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#f4f7fc]">Create Account</h1>
+          <p className="text-[#94a3b8] text-sm mt-1">Join Bharat Properties today</p>
         </div>
 
         <GoogleAuthButton redirect="/" />
 
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-[#222939]" />
+            <div className="w-full border-t border-[#20293a]" />
           </div>
           <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
-            <span className="bg-[#10141d] px-3 text-[#657086] font-bold">Or continue with email</span>
+            <span className="bg-[#0e131d] px-3 text-[#64748b] font-bold">Or continue with email</span>
           </div>
         </div>
 
         <EmailRegisterForm />
 
-        <p className="text-center text-sm text-[#96a1b4] mt-6">
+        <p className="text-center text-sm text-[#94a3b8] mt-6">
           Already have an account?{' '}
-          <Link to="/login" className="text-[#f59e0b] font-semibold hover:text-[#fbbf24]">Sign in</Link>
+          <Link to="/login" className="text-[#3b82f6] font-semibold hover:text-[#60a5fa]">Sign in</Link>
         </p>
       </motion.div>
     </div>
@@ -91,7 +91,7 @@ function EmailRegisterForm() {
         { key: 'phone',    label: 'Mobile Number',  type: 'tel',      placeholder: '+91 xxxxxxxxxx' },
       ].map(({ key, label, type, placeholder }) => (
         <div key={key}>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">{label}</label>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">{label}</label>
           <input
             type={type}
             required={key !== 'phone'}
@@ -104,7 +104,7 @@ function EmailRegisterForm() {
       ))}
 
       <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Password *</label>
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">Password *</label>
         <div className="relative">
           <input
             type={showPw ? 'text' : 'password'}
@@ -115,7 +115,7 @@ function EmailRegisterForm() {
             placeholder="Min. 6 characters"
           />
           <button type="button" onClick={() => setShowPw(!showPw)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657086] hover:text-[#f3f5f8]">
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748b] hover:text-[#f4f7fc]">
             {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>

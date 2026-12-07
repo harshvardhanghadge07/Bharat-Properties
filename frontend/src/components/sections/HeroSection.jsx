@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Search } from 'lucide-react'
+import { Search, SlidersHorizontal, ArrowRight } from 'lucide-react'
 import { PROPERTY_TYPES, TYPE_LABELS } from '../../utils/helpers'
 
 export default function HeroSection() {
@@ -18,26 +18,75 @@ export default function HeroSection() {
   }
 
   return (
-    <section className="estate-hero estate-container" aria-labelledby="hero-heading">
-      <div className="estate-hero-copy">
-        <p className="estate-eyebrow">A place to belong · Across India</p>
-        <h1 id="hero-heading">Find a place<br />to call <em>your own.</em></h1>
-        <p className="estate-hero-description">Thoughtfully chosen homes. Possibilities that feel like you. Explore properties across India and take the next step towards a new beginning.</p>
-        <form onSubmit={handleSearch} className="estate-search-form">
-          <p className="text-xs font-semibold text-[#96a1b4] mb-3 pl-1">Find a property to buy</p>
-          <div className="estate-search">
-            <div className="estate-search-input">
-              <Search size={18} aria-hidden="true" />
-              <input aria-label="Search properties" placeholder="City, locality, or keyword…" value={query} onChange={(event) => setQuery(event.target.value)} />
+    <section className="estate-container pt-6 pb-5" aria-labelledby="hero-heading">
+      <div className="max-w-3xl">
+        <p className="estate-eyebrow mb-2">Verified real estate · Across India</p>
+        <h1
+          id="hero-heading"
+          className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#f4f7fc]"
+        >
+          Verified properties,
+          <br />
+          <span className="text-[#60a5fa]">direct from owners.</span>
+        </h1>
+
+        <form onSubmit={handleSearch} className="mt-5">
+          <div className="flex items-center gap-2 bg-[#0e131d] border border-[#20293a] focus-within:border-[#3b82f6] rounded-2xl p-1.5 shadow-xl shadow-black/40 transition-colors">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0 pl-3">
+              <Search size={18} className="text-[#64748b] shrink-0" aria-hidden="true" />
+              <input
+                aria-label="Search properties"
+                placeholder="Search area, city, or building..."
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="w-full min-w-0 bg-transparent text-sm text-[#f4f7fc] placeholder:text-[#64748b] py-2.5 focus:outline-none"
+              />
             </div>
-            <select aria-label="Property type" value={type} onChange={(event) => setType(event.target.value)}>
+
+            <select
+              aria-label="Property type"
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+              className="hidden sm:block w-36 bg-[#161d2b] border border-[#20293a] rounded-xl px-3 py-2.5 text-xs font-semibold text-[#f4f7fc] focus:outline-none focus:border-[#3b82f6]"
+            >
               <option value="">All types</option>
-              {PROPERTY_TYPES.map((value) => <option key={value} value={value}>{TYPE_LABELS[value]}</option>)}
+              {PROPERTY_TYPES.map((value) => (
+                <option key={value} value={value}>{TYPE_LABELS[value]}</option>
+              ))}
             </select>
-            <button type="submit" className="estate-button">Explore <ArrowUpRight size={17} /></button>
+
+            <button
+              type="submit"
+              aria-label="Search properties"
+              className="bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
+            >
+              <span className="hidden sm:inline">Search</span>
+              <ArrowRight size={16} />
+            </button>
+
+            <Link
+              to="/properties"
+              aria-label="Open all filters"
+              title="All filters"
+              className="w-10 h-10 rounded-xl bg-[#161d2b] border border-[#20293a] hover:border-[#3b82f6]/50 flex items-center justify-center text-[#94a3b8] hover:text-[#f4f7fc] transition-colors shrink-0"
+            >
+              <SlidersHorizontal size={16} />
+            </Link>
           </div>
         </form>
-        <div className="estate-popular"><span>Popular cities</span>{['Mumbai', 'Delhi', 'Bengaluru'].map((city) => <Link key={city} to={`/properties?city=${city}`}>{city}</Link>)}</div>
+
+        <div className="flex flex-wrap items-center gap-2 mt-4">
+          <span className="text-[11px] font-semibold text-[#64748b] mr-1">Popular:</span>
+          {['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad'].map((city) => (
+            <Link
+              key={city}
+              to={`/properties?city=${city}`}
+              className="text-xs font-semibold px-3 py-1 rounded-full bg-[#0e131d] border border-[#20293a] text-[#94a3b8] hover:text-[#f4f7fc] hover:border-[#3b82f6]/50 transition-colors"
+            >
+              {city}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   )
