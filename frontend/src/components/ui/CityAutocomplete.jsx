@@ -83,7 +83,7 @@ export default function CityAutocomplete({
 
   return (
     <div ref={wrapRef} className="relative w-full">
-      <MapPin size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+      <MapPin size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#657086] pointer-events-none" />
       <input
         type="text"
         value={query}
@@ -91,20 +91,20 @@ export default function CityAutocomplete({
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
-        className={`w-full pl-10 pr-9 py-4 text-sm text-gray-700 focus:outline-none bg-transparent ${className}`}
+        className={`w-full pl-9 pr-8 py-2.5 text-sm text-[#f3f5f8] placeholder:text-[#657086] focus:outline-none bg-transparent ${className}`}
       />
       {query && (
         <button
           type="button"
           onClick={clear}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657086] hover:text-[#f3f5f8]"
         >
           <X size={14} />
         </button>
       )}
 
       {open && suggestions.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-100 rounded-xl shadow-lg z-30 max-h-72 overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-[#10141d] border border-[#222939] rounded-xl shadow-2xl shadow-black/60 z-30 max-h-72 overflow-y-auto">
           {suggestions.map((c, i) => (
             <button
               key={c}
@@ -112,15 +112,15 @@ export default function CityAutocomplete({
               onClick={() => pick(c)}
               onMouseEnter={() => setHighlight(i)}
               className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between gap-2 ${
-                i === highlight ? 'bg-primary-50 text-primary-600' : 'text-gray-700 hover:bg-gray-50'
+                i === highlight ? 'bg-[#181e2b] text-[#f59e0b]' : 'text-[#f3f5f8] hover:bg-[#181e2b]'
               }`}
             >
               <span className="flex items-center gap-2">
-                <MapPin size={13} className="text-gray-400 flex-shrink-0" />
+                <MapPin size={13} className="text-[#657086] flex-shrink-0" />
                 {c}
               </span>
               {showState && (
-                <span className="text-xs text-gray-400 flex-shrink-0">{getStateByCity(c)}</span>
+                <span className="text-xs text-[#657086] flex-shrink-0">{getStateByCity(c)}</span>
               )}
             </button>
           ))}

@@ -27,19 +27,19 @@ export default function GoogleAuthButton({ redirect = '/' }) {
 
   return (
     <div className="w-full space-y-2">
-      {error && <div className="bg-red-50 text-red-600 p-2.5 rounded-lg text-xs text-center border border-red-200">{error}</div>}
+      {error && <div className="bg-rose-500/10 text-rose-400 p-2.5 rounded-lg text-xs text-center border border-rose-500/30">{error}</div>}
       <div className="flex justify-center w-full min-h-[40px]">
         <GoogleLogin
           onSuccess={handleSuccess}
           onError={() => setError('Google Sign-In was cancelled or failed.')}
           useOneTap={false}
           shape="rectangular"
-          theme="outline"
+          theme="filled_black"
           size="large"
           width="320"
         />
       </div>
-      {loading && <p className="text-center text-xs text-gray-500">Signing in with Google…</p>}
+      {loading && <p className="text-center text-xs text-[#96a1b4]">Signing in with Google…</p>}
     </div>
   )
 }

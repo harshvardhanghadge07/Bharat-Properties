@@ -120,15 +120,13 @@ export default function AIChatbot() {
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
             aria-label="Open Bharat AI assistant"
-            className="group flex items-center gap-2 bg-dark text-white p-3 sm:px-4 sm:py-3 rounded-full shadow-lg relative overflow-hidden"
+            className="group flex items-center gap-2 bg-[#10141d] border border-[#222939] hover:border-[#f59e0b]/50 text-[#f3f5f8] p-3 sm:px-4 sm:py-3 rounded-full shadow-2xl shadow-black/60 relative overflow-hidden"
           >
-            {/* Glowing ring animation */}
-
-            <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
-              <Bot className="w-5 h-5 text-white" />
+            <div className="w-7 h-7 rounded-full bg-[#f59e0b] flex items-center justify-center">
+              <Bot className="w-5 h-5 text-[#080a0f]" />
             </div>
 
-            <span className="hidden sm:inline text-xs font-medium">
+            <span className="hidden sm:inline text-xs font-bold">
               Ask Bharat AI
             </span>
 
@@ -147,22 +145,22 @@ export default function AIChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[560px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-gray-100 z-[9999] flex flex-col overflow-hidden"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[560px] max-h-[85vh] bg-[#10141d] rounded-2xl shadow-2xl shadow-black/70 border border-[#222939] z-[9999] flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-gray-900 via-slate-800 to-gray-900 text-white px-4 py-3.5 flex items-center justify-between shadow-md">
+            <div className="bg-[#080a0f] border-b border-[#222939] text-[#f3f5f8] px-4 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-500 to-amber-500 flex items-center justify-center text-white shadow-md">
+                <div className="w-9 h-9 rounded-xl bg-[#f59e0b] flex items-center justify-center text-[#080a0f]">
                   <Sparkles size={18} />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm leading-none flex items-center gap-1.5">
                     Bharat AI Assistant
-                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-full font-medium">
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-full font-semibold">
                       Online
                     </span>
                   </h3>
-                  <p className="text-[11px] text-gray-400 mt-1">Real Estate Intelligence</p>
+                  <p className="text-[11px] text-[#657086] mt-1">Real Estate Intelligence</p>
                 </div>
               </div>
 
@@ -170,13 +168,13 @@ export default function AIChatbot() {
                 <button
                   onClick={handleClear}
                   title="Clear Chat"
-                  className="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+                  className="p-1.5 text-[#96a1b4] hover:text-[#f3f5f8] rounded-lg hover:bg-[#181e2b] transition-colors"
                 >
                   <RefreshCw size={15} />
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+                  className="p-1.5 text-[#96a1b4] hover:text-[#f3f5f8] rounded-lg hover:bg-[#181e2b] transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -184,7 +182,7 @@ export default function AIChatbot() {
             </div>
 
             {/* Messages Body */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-gray-50/50 text-sm">
+            <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-[#080a0f]/60 text-sm">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -196,8 +194,8 @@ export default function AIChatbot() {
                   <div
                     className={`max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
                       msg.sender === 'user'
-                        ? 'bg-primary-500 text-white rounded-br-none shadow-md shadow-orange-500/10'
-                        : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none shadow-sm'
+                        ? 'bg-[#f59e0b] text-[#080a0f] font-semibold rounded-br-sm'
+                        : 'bg-[#181e2b] text-[#f3f5f8] border border-[#222939] rounded-bl-sm'
                     }`}
                   >
                     {msg.text}
@@ -211,25 +209,25 @@ export default function AIChatbot() {
                           key={prop.id || prop._id}
                           to={`/properties/${prop.id || prop._id}`}
                           onClick={() => setIsOpen(false)}
-                          className="flex items-center gap-3 p-2.5 bg-white border border-gray-100 hover:border-primary-300 rounded-xl shadow-sm hover:shadow-md transition-all group"
+                          className="flex items-center gap-3 p-2.5 bg-[#10141d] border border-[#222939] hover:border-[#f59e0b]/50 rounded-xl transition-all group"
                         >
                           <img
                             src={prop.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=200&q=80'}
                             alt={prop.title}
-                            className="w-14 h-14 rounded-lg object-contain bg-stone-100 flex-shrink-0"
+                            className="w-14 h-14 rounded-lg object-contain bg-[#181e2b] flex-shrink-0"
                           />
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-semibold text-xs text-gray-900 truncate group-hover:text-primary-600">
+                            <h4 className="font-semibold text-xs text-[#f3f5f8] truncate group-hover:text-[#f59e0b]">
                               {prop.title}
                             </h4>
-                            <p className="text-[11px] text-gray-500 truncate">
+                            <p className="text-[11px] text-[#96a1b4] truncate">
                               {prop.city} • {prop.type}
                             </p>
-                            <p className="text-xs font-bold text-primary-600 mt-0.5">
+                            <p className="text-xs font-extrabold text-[#f59e0b] mt-0.5">
                               {formatPrice(prop.price)}
                             </p>
                           </div>
-                          <ChevronRight size={16} className="text-gray-400 group-hover:text-primary-500 shrink-0" />
+                          <ChevronRight size={16} className="text-[#657086] group-hover:text-[#f59e0b] shrink-0" />
                         </Link>
                       ))}
                     </div>
@@ -242,7 +240,7 @@ export default function AIChatbot() {
                         <button
                           key={i}
                           onClick={() => handleSend(sug)}
-                          className="text-[11px] bg-white hover:bg-orange-50 text-gray-700 hover:text-primary-600 border border-gray-200 hover:border-primary-300 px-2.5 py-1 rounded-full transition-all font-medium shadow-2xs"
+                          className="text-[11px] bg-[#10141d] hover:bg-[#181e2b] text-[#96a1b4] hover:text-[#f59e0b] border border-[#222939] hover:border-[#f59e0b]/40 px-2.5 py-1 rounded-full transition-all font-semibold"
                         >
                           {sug}
                         </button>
@@ -254,10 +252,10 @@ export default function AIChatbot() {
 
               {/* Typing Indicator */}
               {loading && (
-                <div className="flex items-center gap-2 bg-white border border-gray-100 p-3 rounded-2xl rounded-bl-none w-24 text-gray-400 shadow-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                <div className="flex items-center gap-2 bg-[#181e2b] border border-[#222939] p-3 rounded-2xl rounded-bl-sm w-24">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b] animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b] animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b] animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               )}
 
@@ -265,19 +263,19 @@ export default function AIChatbot() {
             </div>
 
             {/* Input Bar */}
-            <div className="p-3 bg-white border-t border-gray-100 flex items-center gap-2">
+            <div className="p-3 bg-[#10141d] border-t border-[#222939] flex items-center gap-2">
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask Bharat AI..."
-                className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-primary-500 focus:bg-white transition-colors"
+                className="flex-1 bg-[#181e2b] border border-[#222939] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#f3f5f8] placeholder:text-[#657086] focus:outline-none focus:border-[#f59e0b] transition-colors"
               />
               <button
                 onClick={() => handleSend()}
                 disabled={!input.trim() || loading}
-                className="p-2.5 bg-primary-500 hover:bg-primary-600 disabled:opacity-50 text-white rounded-xl transition-all shadow-md shadow-orange-500/20 shrink-0"
+                className="p-2.5 bg-[#f59e0b] hover:bg-[#fbbf24] disabled:opacity-50 text-[#080a0f] rounded-xl transition-all shrink-0"
               >
                 <Send size={16} />
               </button>

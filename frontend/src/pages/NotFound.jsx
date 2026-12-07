@@ -2,49 +2,21 @@ import { Link } from 'react-router-dom'
 
 export default function NotFound() {
   return (
-    <div style={{
-      minHeight: '70vh',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      textAlign: 'center',
-      padding: '2rem',
-    }}>
-      <h1 style={{ fontSize: '8rem', fontWeight: 800, margin: 0, lineHeight: 1, color: 'var(--accent, #f97316)' }}>
+    <div className="min-h-[75vh] bg-[#080a0f] flex flex-col items-center justify-center text-center px-6 pt-20">
+      <h1 className="text-8xl font-extrabold tracking-tight text-[#f59e0b] leading-none">
         404
       </h1>
-      <h2 style={{ fontSize: '1.75rem', fontWeight: 600, margin: '1rem 0 0.5rem' }}>
+      <h2 className="text-2xl font-bold text-[#f3f5f8] mt-4 mb-2">
         Page Not Found
       </h2>
-      <p style={{ color: '#6b7280', maxWidth: 400, marginBottom: '2rem' }}>
+      <p className="text-[#96a1b4] max-w-md mb-8 text-sm">
         The page you're looking for doesn't exist or may have been moved.
       </p>
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <Link
-          to="/"
-          style={{
-            padding: '0.65rem 1.5rem',
-            background: 'var(--accent, #f97316)',
-            color: '#fff',
-            borderRadius: '0.5rem',
-            textDecoration: 'none',
-            fontWeight: 600,
-          }}
-        >
+      <div className="flex gap-3 flex-wrap justify-center">
+        <Link to="/" className="btn-primary">
           Go Home
         </Link>
-        <Link
-          to="/properties"
-          style={{
-            padding: '0.65rem 1.5rem',
-            border: '2px solid var(--accent, #f97316)',
-            color: 'var(--accent, #f97316)',
-            borderRadius: '0.5rem',
-            textDecoration: 'none',
-            fontWeight: 600,
-          }}
-        >
+        <Link to="/properties" className="btn-outline">
           Browse Properties
         </Link>
       </div>

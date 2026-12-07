@@ -28,7 +28,7 @@ export default function PropertyCard3D({ property, uniform = false, imageLoading
       <div className="estate-property-image">
         <Link to={`/properties/${property.id}`} aria-label={`View ${property.title}`}><PropertyImage src={img} alt={property.title} loading={imageLoading} sizes={uniform ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw' : undefined} /></Link>
         <div className="estate-property-badges"><span>{TYPE_LABELS[property.type] || property.type}</span>{property.featured && <span className="estate-featured-badge">Featured</span>}</div>
-        <button onClick={handleLike} disabled={saving} className="estate-favorite" aria-label={`${liked ? 'Remove from' : 'Add to'} favorites: ${property.title}`} aria-pressed={liked}><Heart size={17} className={liked ? 'fill-primary-500 text-primary-500' : ''} /></button>
+        <button onClick={handleLike} disabled={saving} className="estate-favorite" aria-label={`${liked ? 'Remove from' : 'Add to'} favorites: ${property.title}`} aria-pressed={liked}><Heart size={17} className={liked ? 'fill-[#f59e0b] text-[#f59e0b]' : ''} /></button>
       </div>
       <div className="estate-property-content">
         <div className="estate-property-location"><MapPin size={12} /><span>{property.location || property.city}</span><span className="estate-property-status">{property.status === 'ACTIVE' ? 'For sale' : property.status === 'SOLD' ? 'Sold' : 'Archived'}</span></div>
@@ -39,7 +39,7 @@ export default function PropertyCard3D({ property, uniform = false, imageLoading
           {config.bathrooms && property.bathrooms > 0 && <span><Bath size={14} />{property.bathrooms} Baths</span>}
           <span><Maximize2 size={13} />{formatArea(property.areaSqft)}</span>
         </div>
-        {favoriteError && <p role="alert" className="mt-3 text-xs text-red-700">{favoriteError}</p>}
+        {favoriteError && <p role="alert" className="mt-3 text-xs text-rose-400">{favoriteError}</p>}
       </div>
     </article>
   )

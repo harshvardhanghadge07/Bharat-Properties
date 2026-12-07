@@ -11,36 +11,36 @@ export default function Login() {
   const redirect = params.get('redirect') || '/'
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 pt-16">
+    <div className="min-h-screen bg-[#080a0f] flex items-center justify-center px-4 pt-20 pb-12">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md"
+        className="bg-[#10141d] border border-[#222939] rounded-2xl shadow-2xl shadow-black/50 p-8 w-full max-w-md"
       >
         <div className="text-center mb-6">
-          <div className="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <Building2 size={24} className="text-white" />
+          <div className="w-12 h-12 bg-[#f59e0b] rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-amber-500/20">
+            <Building2 size={24} className="text-[#080a0f]" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
-          <p className="text-gray-500 text-sm mt-1">Sign in to Bharat Properties</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#f3f5f8]">Welcome Back</h1>
+          <p className="text-[#96a1b4] text-sm mt-1">Sign in to Bharat Properties</p>
         </div>
 
         <GoogleAuthButton redirect={redirect} />
 
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-200" />
+            <div className="w-full border-t border-[#222939]" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-3 text-gray-400 font-medium">Or continue with email</span>
+          <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+            <span className="bg-[#10141d] px-3 text-[#657086] font-bold">Or continue with email</span>
           </div>
         </div>
 
         <EmailLoginForm redirect={redirect} />
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p className="text-center text-sm text-[#96a1b4] mt-6">
           Don't have an account?{' '}
-          <Link to="/register" className="text-primary-500 font-medium hover:underline">Register here</Link>
+          <Link to="/register" className="text-[#f59e0b] font-semibold hover:text-[#fbbf24]">Register here</Link>
         </p>
       </motion.div>
     </div>
@@ -72,16 +72,16 @@ function EmailLoginForm({ redirect }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3">{error}</div>}
+      {error && <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm rounded-lg px-4 py-3">{error}</div>}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Email</label>
         <input type="email" required value={form.email} onChange={(e) => setForm({...form, email: e.target.value})}
           className="input-field" placeholder="you@example.com" />
       </div>
       <div>
-        <div className="flex items-center justify-between mb-1">
-          <label className="block text-sm font-medium text-gray-700">Password</label>
-          <Link to="/forgot-password" className="text-xs text-primary-500 font-medium hover:underline">
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4]">Password</label>
+          <Link to="/forgot-password" className="text-xs text-[#f59e0b] font-semibold hover:text-[#fbbf24]">
             Forgot password?
           </Link>
         </div>
@@ -90,7 +90,7 @@ function EmailLoginForm({ redirect }) {
             onChange={(e) => setForm({...form, password: e.target.value})}
             className="input-field pr-10" placeholder="••••••••" />
           <button type="button" onClick={() => setShowPw(!showPw)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657086] hover:text-[#f3f5f8]">
             {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>

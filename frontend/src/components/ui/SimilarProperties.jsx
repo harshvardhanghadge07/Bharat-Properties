@@ -44,8 +44,9 @@ export default function SimilarProperties({ property }) {
   return (
     <div className="mt-10">
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-gray-900">Similar Properties</h2>
-        <p className="text-gray-500 text-sm mt-1">
+        <p className="estate-eyebrow mb-1">Recommended</p>
+        <h2 className="text-xl font-extrabold text-[#f3f5f8]">Similar Properties</h2>
+        <p className="text-[#96a1b4] text-sm mt-1">
           More {(TYPE_LABELS[property.type] || 'properties').toLowerCase()} in {property.city} around this price range
         </p>
       </div>

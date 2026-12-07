@@ -27,7 +27,6 @@ export default function PostProperty() {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
-  // In edit mode, load the existing property so the form can be pre-filled
   const { data: existingProperty, isLoading: loadingProperty } = useQuery({
     queryKey: ['property', id],
     queryFn: () => propertyApi.getOne(id),
@@ -56,6 +55,7 @@ export default function PostProperty() {
       amenities: existingProperty.amenities || [],
     })
   }, [existingProperty])
+
   const createMut = useMutation({
     mutationFn: (data) => propertyApi.create(data),
     onSuccess: () => {
@@ -81,34 +81,33 @@ export default function PostProperty() {
 
   if (!isAuthenticated) {
     return (
-      <div className="pt-32 text-center pb-20">
-        <p className="text-gray-500 mb-4">Please login to {isEditMode ? 'edit this' : 'post a'} property</p>
+      <div className="pt-32 text-center pb-20 bg-[#080a0f] min-h-screen">
+        <p className="text-[#96a1b4] mb-4">Please login to {isEditMode ? 'edit this' : 'post a'} property</p>
         <Link to="/login" className="btn-primary">Login</Link>
       </div>
     )
   }
 
-  // Only the owner (or an admin) may edit a listing
   if (isEditMode && existingProperty && user?.role !== 'ADMIN' && existingProperty.owner !== user?.id && existingProperty.owner?.id !== user?.id) {
     return (
-      <div className="pt-32 text-center pb-20">
-        <AlertCircle size={48} className="text-primary-500 mx-auto mb-4" />
-        <p className="text-gray-500 mb-4">You're not authorized to edit this listing.</p>
+      <div className="pt-32 text-center pb-20 bg-[#080a0f] min-h-screen">
+        <AlertCircle size={48} className="text-[#f59e0b] mx-auto mb-4" />
+        <p className="text-[#96a1b4] mb-4">You're not authorized to edit this listing.</p>
         <Link to="/my-listings" className="btn-primary">Back to My Listings</Link>
       </div>
     )
   }
 
   if (isEditMode && loadingProperty) {
-    return <div className="pt-32 text-center pb-20 text-gray-500">Loading listing…</div>
+    return <div className="pt-32 text-center pb-20 text-[#96a1b4] bg-[#080a0f] min-h-screen">Loading listing…</div>
   }
 
   if (success) {
     return (
-      <div className="pt-32 pb-20 text-center max-w-md mx-auto px-4">
-        <CheckCircle2 size={64} className="text-green-500 mx-auto mb-4" />
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">{isEditMode ? 'Property Updated!' : 'Property Listed!'}</h2>
-        <p className="text-gray-500 mb-6">
+      <div className="pt-32 pb-20 text-center max-w-md mx-auto px-4 min-h-screen">
+        <CheckCircle2 size={64} className="text-emerald-400 mx-auto mb-4" />
+        <h2 className="text-2xl font-extrabold text-[#f3f5f8] mb-2">{isEditMode ? 'Property Updated!' : 'Property Listed!'}</h2>
+        <p className="text-[#96a1b4] mb-6">
           {isEditMode ? 'Your changes have been saved.' : 'Your property is now live on Bharat Properties.'}
         </p>
         <div className="flex gap-3 justify-center">
@@ -135,8 +134,6 @@ export default function PostProperty() {
   }
   const removeAmenity = (i) => setForm((f) => ({ ...f, amenities: f.amenities.filter((_,j) => j!==i) }))
 
-  // Upload selected photo files to the server (Cloudinary) immediately, then store the
-  // returned URLs — so by the time the form is submitted, `form.images` already has real URLs.
   const handlePhotoUpload = async (e) => {
     const files = Array.from(e.target.files || [])
     if (!files.length) return
@@ -155,7 +152,7 @@ export default function PostProperty() {
       setUploadError(err.error || 'Failed to upload photos. Please try again.')
     } finally {
       setUploading(false)
-      e.target.value = '' // allow re-selecting the same file(s) again if needed
+      e.target.value = ''
     }
   }
 
@@ -171,30 +168,33 @@ export default function PostProperty() {
   const photoLimit = 5
 
   return (
-    <div className="pt-16 min-h-screen bg-gray-50">
-      <div className="max-w-3xl mx-auto px-6 py-10">
+    <div className="pt-16 min-h-screen bg-[#080a0f]">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">{isEditMode ? 'Edit Your Property' : 'Post Your Property'}</h1>
-          <p className="text-gray-500 text-sm">
+          <p className="estate-eyebrow mb-1">{isEditMode ? 'Edit listing' : 'Submit listing'}</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#f3f5f8]">{isEditMode ? 'Edit Your Property' : 'Post Your Property'}</h1>
+          <p className="text-[#96a1b4] text-sm mt-1">
             {isEditMode ? 'Update your listing details below' : 'Fill in the details to list your property on Bharat Properties'}
           </p>
         </div>
 
-        <p className="text-sm text-green-700 mb-6">Listing your property is free. No payment or listing limit.</p>
+        <p className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-4 py-2.5 mb-6">
+          Listing your property is free. No payment or listing limit.
+        </p>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-[#10141d] border border-[#222939] rounded-2xl p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Title *</label>
             <input {...inp('title')} required placeholder="e.g. 3BHK Flat in Andheri West" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description *</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Description *</label>
             <textarea {...inp('description')} required rows={4} className="input-field resize-none" placeholder="Describe your property..." />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Pincode</label>
               <input {...inp('pincode')} placeholder="400001" />
             </div>
           </div>
@@ -203,13 +203,13 @@ export default function PostProperty() {
           <ListingContactFields form={form} setForm={setForm} email={isEditMode ? (existingProperty?.owner?.id === user?.id ? user?.email : undefined) : user?.email} />
 
           <div>
-            <label htmlFor="property-address" className="block text-sm font-medium text-gray-700 mb-1">Address / Locality *</label>
+            <label htmlFor="property-address" className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Address / Locality *</label>
             <input id="property-address" {...inp('location')} required placeholder="Building, street, locality" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">State *</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">State *</label>
               <select
                 value={form.state}
                 onChange={(e) => setForm((f) => ({ ...f, state: e.target.value, city: '' }))}
@@ -220,8 +220,8 @@ export default function PostProperty() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">City *</label>
-              <select {...inp('city')} required disabled={!form.state} className="input-field disabled:bg-gray-50">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">City *</label>
+              <select {...inp('city')} required disabled={!form.state} className="input-field disabled:opacity-50">
                 <option value="">{form.state ? 'Select City' : 'Select State First'}</option>
                 {cityOptions.map((c) => <option key={c}>{c}</option>)}
               </select>
@@ -231,24 +231,23 @@ export default function PostProperty() {
           <PropertyLocationPicker address={[form.location, form.city, form.state, form.pincode].filter(Boolean).join(', ')} lat={form.lat} lng={form.lng} onChange={(point) => setForm((current) => ({ ...current, ...point }))} />
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Property Photos {form.images.length > 0 && <span className="text-gray-400 font-normal">({form.images.length}/{photoLimit})</span>}
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">
+              Property Photos {form.images.length > 0 && <span className="text-[#657086] font-normal">({form.images.length}/{photoLimit})</span>}
             </label>
 
             {uploadError && (
-              <div className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-lg px-3 py-2 mb-2">{uploadError}</div>
+              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs rounded-lg px-3 py-2 mb-2">{uploadError}</div>
             )}
 
-            {/* Thumbnail previews */}
             {form.images.length > 0 && (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3">
                 {form.images.map((url, idx) => (
-                  <div key={url + idx} className="relative self-start rounded-lg overflow-hidden border border-gray-200 group">
+                  <div key={url + idx} className="relative self-start rounded-lg overflow-hidden border border-[#222939] group">
                     <img src={url} alt={`Property photo ${idx + 1}`} className="block w-full h-auto" />
                     <button
                       type="button"
                       onClick={() => removeImage(idx)}
-                      className="absolute top-1 right-1 w-6 h-6 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-colors"
+                      className="absolute top-1 right-1 w-6 h-6 bg-black/75 hover:bg-black text-white rounded-full flex items-center justify-center transition-colors"
                     >
                       <X size={13} />
                     </button>
@@ -257,24 +256,23 @@ export default function PostProperty() {
               </div>
             )}
 
-            {/* Upload dropzone */}
             {form.images.length < photoLimit && (
               <label
                 htmlFor="photo-upload"
                 className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl py-8 px-4 cursor-pointer transition-colors ${
-                  uploading ? 'border-gray-200 bg-gray-50 cursor-wait' : 'border-gray-300 hover:border-primary-400 hover:bg-primary-50/30'
+                  uploading ? 'border-[#222939] bg-[#181e2b] cursor-wait' : 'border-[#222939] hover:border-[#f59e0b]/60 hover:bg-[#181e2b]/60'
                 }`}
               >
                 {uploading ? (
                   <>
-                    <Loader2 size={22} className="text-primary-500 animate-spin" />
-                    <span className="text-sm text-gray-500">Uploading photos…</span>
+                    <Loader2 size={22} className="text-[#f59e0b] animate-spin" />
+                    <span className="text-sm text-[#96a1b4]">Uploading photos…</span>
                   </>
                 ) : (
                   <>
-                    <ImagePlus size={22} className="text-gray-400" />
-                    <span className="text-sm text-gray-600 font-medium">Click to upload photos</span>
-                    <span className="text-xs text-gray-400">JPG, PNG — up to 10MB each, max {photoLimit} photos per listing</span>
+                    <ImagePlus size={22} className="text-[#f59e0b]" />
+                    <span className="text-sm text-[#f3f5f8] font-semibold">Click to upload photos</span>
+                    <span className="text-xs text-[#657086]">JPG, PNG — up to 10MB each, max {photoLimit} photos per listing</span>
                   </>
                 )}
                 <input
@@ -291,16 +289,16 @@ export default function PostProperty() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Amenities</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1.5">Amenities</label>
             <div className="flex gap-2 mb-2">
               <input value={amenityInput} onChange={(e) => setAmenityInput(e.target.value)}
                 onKeyDown={(e) => e.key==='Enter' && (e.preventDefault(), addAmenity())}
                 className="input-field flex-1" placeholder="e.g. Swimming Pool" />
-              <button type="button" onClick={addAmenity} className="px-4 py-2 bg-primary-500 text-white rounded-lg text-sm">Add</button>
+              <button type="button" onClick={addAmenity} className="px-4 py-2 bg-[#181e2b] border border-[#222939] hover:border-[#f59e0b] text-[#f3f5f8] rounded-lg text-sm font-semibold">Add</button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {form.amenities.map((a,i) => (
-                <span key={i} className="tag">{a} <button type="button" onClick={() => removeAmenity(i)} className="ml-1 text-gray-400">×</button></span>
+                <span key={i} className="tag">{a} <button type="button" onClick={() => removeAmenity(i)} className="ml-1 text-[#96a1b4] hover:text-[#f3f5f8]">×</button></span>
               ))}
             </div>
           </div>

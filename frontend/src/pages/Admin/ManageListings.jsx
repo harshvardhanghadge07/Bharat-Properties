@@ -12,7 +12,6 @@ import Skeleton from '../../components/ui/Skeleton'
 import AdminNav from '../../components/ui/AdminNav'
 import PropertyLocationPicker from '../../components/ui/PropertyLocationPicker'
 
-// All listings use the same photo limit.
 const ADMIN_PHOTO_LIMIT = 5
 
 const EMPTY = {
@@ -94,51 +93,52 @@ export default function ManageListings() {
   })
 
   return (
-    <div className="pt-16 min-h-screen bg-gray-50/50 pb-16">
+    <div className="pt-16 min-h-screen bg-[#080a0f] pb-16">
       <AdminNav />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Manage Listings</h1>
-            <p className="text-gray-500 text-xs sm:text-sm">Manage all property listings across India</p>
+            <p className="estate-eyebrow mb-1">Admin</p>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#f3f5f8]">Manage Listings</h1>
+            <p className="text-[#96a1b4] text-xs sm:text-sm">Manage all property listings across India</p>
           </div>
-          <button onClick={openNew} className="btn-primary text-xs sm:text-sm py-2.5 px-4 shadow-md shadow-orange-500/20">
+          <button onClick={openNew} className="btn-primary text-xs sm:text-sm py-2.5 px-4">
             <Plus size={16} /> Add Property
           </button>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-[#10141d] rounded-2xl border border-[#222939] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[650px]">
-              <thead className="bg-gray-50 border-b border-gray-100">
+              <thead className="bg-[#181e2b] border-b border-[#222939]">
                 <tr>{['Image','Title','City','Type','Price','Status','Featured','Actions'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold text-[#96a1b4] uppercase tracking-wider">{h}</th>
                 ))}</tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#222939]">
                 {isLoading ? Array(5).fill(0).map((_,i) => (
                   <tr key={i}><td colSpan={8} className="px-4 py-3"><Skeleton className="h-8" /></td></tr>
                 )) : data?.properties?.map((p) => (
-                  <tr key={p._id || p.id} className="hover:bg-gray-50 transition-colors">
+                  <tr key={p._id || p.id} className="hover:bg-[#181e2b]/60 transition-colors">
                     <td className="px-4 py-3">
-                      <img src={p.images?.[0]} alt="" className="w-14 h-10 rounded-lg object-contain bg-stone-100" />
+                      <img src={p.images?.[0]} alt="" className="w-14 h-10 rounded-lg object-contain bg-[#181e2b]" />
                     </td>
-                    <td className="px-4 py-3 max-w-xs"><p className="font-medium text-gray-900 truncate">{p.title}</p></td>
-                    <td className="px-4 py-3 text-gray-600">{p.city}</td>
+                    <td className="px-4 py-3 max-w-xs"><p className="font-semibold text-[#f3f5f8] truncate">{p.title}</p></td>
+                    <td className="px-4 py-3 text-[#96a1b4]">{p.city}</td>
                     <td className="px-4 py-3"><span className="tag">{TYPE_LABELS[p.type] || p.type}</span></td>
-                    <td className="px-4 py-3 text-primary-500 font-semibold">{formatPrice(p.price)}</td>
+                    <td className="px-4 py-3 text-[#f59e0b] font-bold">{formatPrice(p.price)}</td>
                     <td className="px-4 py-3">
-                      <span className={`tag ${p.status==='ACTIVE'?'bg-green-100 text-green-700':p.status==='SOLD'?'bg-red-100 text-red-700':'bg-orange-100 text-orange-700'}`}>{p.status}</span>
+                      <span className={`tag ${p.status==='ACTIVE' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : p.status==='SOLD' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}`}>{p.status}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <Star size={16} className={p.featured ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'} />
+                      <Star size={16} className={p.featured ? 'fill-[#f59e0b] text-[#f59e0b]' : 'text-[#657086]'} />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(p)} className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-500 transition-colors"><Pencil size={14} /></button>
+                        <button onClick={() => openEdit(p)} className="p-1.5 rounded-lg hover:bg-sky-500/15 text-sky-400 transition-colors"><Pencil size={14} /></button>
                         <button onClick={() => { if(window.confirm('Delete this property?')) deleteMut.mutate(p._id || p.id) }}
-                          className="p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition-colors"><Trash2 size={14} /></button>
+                          className="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-400 transition-colors"><Trash2 size={14} /></button>
                       </div>
                     </td>
                   </tr>
@@ -153,25 +153,25 @@ export default function ManageListings() {
       <AnimatePresence>
         {modal && (
           <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
-            className="fixed inset-0 bg-black/60 z-50 flex items-start justify-center p-4 overflow-y-auto">
+            className="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-start justify-center p-4 overflow-y-auto">
             <motion.div initial={{ scale:0.95,opacity:0 }} animate={{ scale:1,opacity:1 }} exit={{ scale:0.95,opacity:0 }}
-              className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8">
-              <div className="flex items-center justify-between p-6 border-b border-gray-100">
-                <h2 className="text-lg font-bold text-gray-900">{editing ? 'Edit Property' : 'Add New Property'}</h2>
-                <button onClick={closeModal} className="p-2 rounded-lg hover:bg-gray-100"><X size={18} /></button>
+              className="bg-[#10141d] border border-[#222939] rounded-2xl shadow-2xl w-full max-w-2xl my-8">
+              <div className="flex items-center justify-between p-6 border-b border-[#222939]">
+                <h2 className="text-lg font-extrabold text-[#f3f5f8]">{editing ? 'Edit Property' : 'Add New Property'}</h2>
+                <button onClick={closeModal} className="p-2 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]"><X size={18} /></button>
               </div>
               <form onSubmit={handleSubmit} className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Title *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">Title *</label>
                     <input {...inp('title')} required placeholder="e.g. 3BHK Flat in Bandra West" />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Description *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">Description *</label>
                     <textarea {...inp('description')} required rows={3} className="input-field text-sm resize-none" placeholder="Property description..." />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Status</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">Status</label>
                     <select {...inp('status')}>
                       {['ACTIVE','SOLD'].map((s) => <option key={s}>{s}</option>)}
                     </select>
@@ -180,42 +180,42 @@ export default function ManageListings() {
                   <div className="col-span-2"><PropertyTypeFields form={form} setForm={setForm} /></div>
                   <div className="col-span-2"><ListingContactFields form={form} setForm={setForm} /></div>
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Location *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">Location *</label>
                     <input {...inp('location')} required placeholder="Bandra West, Mumbai" />
                     <div className="mt-3"><PropertyLocationPicker address={[form.location, form.city, form.state].filter(Boolean).join(', ')} lat={form.lat ?? null} lng={form.lng ?? null} onChange={(point) => setForm((current) => ({ ...current, ...point }))} /></div>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">City *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">City *</label>
                     <select {...inp('city')} required>
                       <option value="">Select City</option>
                       {(form.state ? getCitiesByState(form.state) : []).map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">State *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">State *</label>
                     <select value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value, city: '' }))} required className="input-field text-sm">
                       <option value="">Select State</option>
                       {ALL_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">
-                      Property Photos {form.images.length > 0 && <span className="text-gray-400 font-normal">({form.images.length}/{ADMIN_PHOTO_LIMIT})</span>}
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">
+                      Property Photos {form.images.length > 0 && <span className="text-[#657086] font-normal">({form.images.length}/{ADMIN_PHOTO_LIMIT})</span>}
                     </label>
 
                     {uploadError && (
-                      <div className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-lg px-3 py-2 mb-2">{uploadError}</div>
+                      <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs rounded-lg px-3 py-2 mb-2">{uploadError}</div>
                     )}
 
                     {form.images.length > 0 && (
                       <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-2">
                         {form.images.map((url, idx) => (
-                          <div key={url + idx} className="relative self-start rounded-lg overflow-hidden border border-gray-200 group">
+                          <div key={url + idx} className="relative self-start rounded-lg overflow-hidden border border-[#222939] group">
                             <img src={url} alt={`Photo ${idx + 1}`} className="block w-full h-auto" />
                             <button
                               type="button"
                               onClick={() => removeImage(idx)}
-                              className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center"
+                              className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/75 hover:bg-black text-white rounded-full flex items-center justify-center"
                             >
                               <X size={11} />
                             </button>
@@ -228,13 +228,13 @@ export default function ManageListings() {
                       <label
                         htmlFor="admin-photo-upload"
                         className={`flex items-center justify-center gap-2 border-2 border-dashed rounded-lg py-4 px-3 cursor-pointer text-xs transition-colors ${
-                          uploading ? 'border-gray-200 bg-gray-50 cursor-wait text-gray-400' : 'border-gray-300 hover:border-primary-400 hover:bg-primary-50/30 text-gray-500'
+                          uploading ? 'border-[#222939] bg-[#181e2b] cursor-wait text-[#657086]' : 'border-[#222939] hover:border-[#f59e0b]/60 hover:bg-[#181e2b]/60 text-[#96a1b4]'
                         }`}
                       >
                         {uploading ? (
-                          <><Loader2 size={15} className="animate-spin" /> Uploading…</>
+                          <><Loader2 size={15} className="animate-spin text-[#f59e0b]" /> Uploading…</>
                         ) : (
-                          <><ImagePlus size={15} /> Click to upload photos</>
+                          <><ImagePlus size={15} className="text-[#f59e0b]" /> Click to upload photos</>
                         )}
                         <input
                           id="admin-photo-upload"
@@ -249,17 +249,17 @@ export default function ManageListings() {
                     )}
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">Amenities</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#96a1b4] mb-1">Amenities</label>
                     <div className="flex gap-2 mb-2">
                       <input value={amenityInput} onChange={(e) => setAmenityInput(e.target.value)}
                         onKeyDown={(e) => e.key==='Enter' && (e.preventDefault(), addAmenity())}
                         className="input-field text-sm flex-1" placeholder="e.g. Swimming Pool" />
-                      <button type="button" onClick={addAmenity} className="px-3 py-2 bg-primary-500 text-white rounded-lg text-sm">Add</button>
+                      <button type="button" onClick={addAmenity} className="px-3 py-2 bg-[#181e2b] border border-[#222939] hover:border-[#f59e0b] text-[#f3f5f8] rounded-lg text-sm font-semibold">Add</button>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {form.amenities.map((a,i) => (
-                        <span key={i} className="inline-flex items-center gap-1 text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">
-                          {a} <button type="button" onClick={() => removeAmenity(i)} className="text-gray-400 hover:text-red-500"><X size={10} /></button>
+                        <span key={i} className="tag">
+                          {a} <button type="button" onClick={() => removeAmenity(i)} className="text-[#657086] hover:text-rose-400"><X size={10} /></button>
                         </span>
                       ))}
                     </div>
@@ -267,11 +267,11 @@ export default function ManageListings() {
                   <div className="col-span-2 flex items-center gap-2">
                     <input type="checkbox" id="featured" checked={form.featured}
                       onChange={(e) => setForm((f) => ({ ...f, featured: e.target.checked }))}
-                      className="w-4 h-4 accent-primary-500" />
-                    <label htmlFor="featured" className="text-sm text-gray-700 font-medium">Mark as Featured</label>
+                      className="w-4 h-4 accent-[#f59e0b]" />
+                    <label htmlFor="featured" className="text-sm text-[#f3f5f8] font-semibold">Mark as Featured</label>
                   </div>
                 </div>
-                {(createMut.error || updateMut.error) && <p role="alert" className="text-sm text-red-600">{(createMut.error || updateMut.error).error || 'Could not save this listing.'}</p>}
+                {(createMut.error || updateMut.error) && <p role="alert" className="text-sm text-rose-400">{(createMut.error || updateMut.error).error || 'Could not save this listing.'}</p>}
                 <div className="flex gap-3 pt-2">
                   <button type="button" onClick={closeModal} className="btn-outline flex-1 justify-center">Cancel</button>
                   <button type="submit" disabled={createMut.isPending || updateMut.isPending || uploading}

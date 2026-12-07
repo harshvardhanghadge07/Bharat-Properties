@@ -10,10 +10,8 @@ import {
   Mail,
   HelpCircle,
   Building,
-  UserCheck,
   CreditCard,
   Lock,
-  CheckCircle2,
   ExternalLink,
   Sparkles,
 } from 'lucide-react'
@@ -107,15 +105,19 @@ export default function Support() {
   })
 
   return (
-    <div className="pt-16 min-h-screen bg-gray-50/50 pb-20">
+    <div className="pt-16 min-h-screen bg-[#080a0f] pb-20">
       {/* Hero Header */}
-      <section className="bg-gradient-to-br from-gray-900 via-gray-800 to-slate-900 text-white py-16 px-4 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="text-[#f3f5f8] py-16 px-4 relative overflow-hidden border-b border-[#222939]"
+        style={{
+          backgroundColor: '#080a0f',
+          backgroundImage: 'radial-gradient(600px circle at 50% 20%, rgba(245, 158, 11, 0.12), transparent 65%), linear-gradient(to right, rgba(255,255,255,0.028) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.028) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 44px 44px, 44px 44px',
+        }}>
         <div className="max-w-5xl mx-auto text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-orange-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/10 backdrop-blur-md"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#10141d] text-[#f59e0b] text-xs font-bold uppercase tracking-wider mb-4 border border-[#222939]"
           >
             <ShieldCheck size={14} /> Bharat Properties Care
           </motion.div>
@@ -124,7 +126,7 @@ export default function Support() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-3xl md:text-5xl font-serif font-bold mb-4 tracking-tight"
+            className="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight text-[#f3f5f8]"
           >
             Health & Support Center
           </motion.h1>
@@ -133,7 +135,7 @@ export default function Support() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-gray-300 text-sm md:text-base max-w-2xl mx-auto mb-8"
+            className="text-[#96a1b4] text-sm md:text-base max-w-2xl mx-auto mb-8"
           >
             Check real-time system health, browse help guides, or reach out to our dedicated support team.
           </motion.p>
@@ -145,56 +147,56 @@ export default function Support() {
             transition={{ delay: 0.3 }}
             className="max-w-xl mx-auto relative"
           >
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#657086]" size={20} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search help articles (e.g. email verification, posting property, refunds)..."
-              className="w-full pl-12 pr-4 py-3.5 bg-white text-gray-900 rounded-2xl shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm placeholder-gray-400"
+              className="w-full pl-12 pr-4 py-3.5 bg-[#10141d] border border-[#222939] text-[#f3f5f8] rounded-xl shadow-2xl focus:outline-none focus:border-[#f59e0b] text-sm placeholder-[#657086]"
             />
           </motion.div>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 space-y-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 relative z-20 space-y-10">
         {/* System Health Status Banner Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 md:p-8"
+          className="bg-[#10141d] rounded-2xl border border-[#222939] p-6 md:p-8"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-100">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-[#222939]">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+              <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 rounded-xl">
                 <Activity size={24} className="animate-pulse" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <h2 className="text-lg font-extrabold text-[#f3f5f8] flex items-center gap-2">
                   System Health & Uptime Status
                 </h2>
-                <p className="text-xs text-gray-500">Live operational status across all core services</p>
+                <p className="text-xs text-[#96a1b4]">Live operational status across all core services</p>
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200 self-start md:self-auto">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30 self-start md:self-auto">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
               All Systems Operational (99.98% Uptime)
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {HEALTH_METRICS.map((item) => (
               <div
                 key={item.name}
-                className="bg-gray-50/80 rounded-xl p-3.5 border border-gray-100 hover:border-emerald-200 transition-colors"
+                className="bg-[#181e2b] rounded-xl p-3.5 border border-[#222939] hover:border-emerald-500/40 transition-colors"
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="text-[11px] font-medium text-gray-400">{item.latency}</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                  <span className="text-[11px] font-semibold text-[#657086]">{item.latency}</span>
                 </div>
-                <h3 className="text-xs font-semibold text-gray-800 leading-snug">{item.name}</h3>
-                <p className="text-[11px] text-emerald-600 font-medium mt-1">{item.status}</p>
+                <h3 className="text-xs font-bold text-[#f3f5f8] leading-snug">{item.name}</h3>
+                <p className="text-[11px] text-emerald-400 font-semibold mt-1">{item.status}</p>
               </div>
             ))}
           </div>
@@ -202,8 +204,8 @@ export default function Support() {
 
         {/* Support Categories Grid */}
         <div>
-          <h2 className="text-xl font-serif font-bold text-gray-900 mb-6 flex items-center gap-2">
-            <HelpCircle size={20} className="text-primary-500" /> Browse Help Topics
+          <h2 className="text-xl font-extrabold text-[#f3f5f8] mb-6 flex items-center gap-2">
+            <HelpCircle size={20} className="text-[#f59e0b]" /> Browse Help Topics
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {CATEGORIES.map((cat) => {
@@ -215,19 +217,19 @@ export default function Support() {
                   onClick={() => setSelectedCat(isSelected ? 'all' : cat.id)}
                   className={`text-left p-5 rounded-2xl transition-all duration-200 border ${
                     isSelected
-                      ? 'bg-primary-500 text-white border-primary-500 shadow-lg shadow-orange-500/20'
-                      : 'bg-white text-gray-800 border-gray-100 hover:border-gray-200 hover:shadow-md'
+                      ? 'bg-[#f59e0b] text-[#080a0f] border-[#f59e0b]'
+                      : 'bg-[#10141d] text-[#f3f5f8] border-[#222939] hover:border-[#f59e0b]/40'
                   }`}
                 >
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-orange-50 text-primary-500'
+                      isSelected ? 'bg-[#080a0f]/15 text-[#080a0f]' : 'bg-[#181e2b] text-[#f59e0b] border border-[#222939]'
                     }`}
                   >
                     <Icon size={22} />
                   </div>
                   <h3 className="font-bold text-sm mb-1">{cat.title}</h3>
-                  <p className={`text-xs leading-relaxed ${isSelected ? 'text-white/80' : 'text-gray-500'}`}>
+                  <p className={`text-xs leading-relaxed ${isSelected ? 'text-[#080a0f]/80 font-medium' : 'text-[#96a1b4]'}`}>
                     {cat.desc}
                   </p>
                 </button>
@@ -237,16 +239,16 @@ export default function Support() {
         </div>
 
         {/* FAQ Accordion Section */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+        <div className="bg-[#10141d] rounded-2xl border border-[#222939] p-6 md:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-serif font-bold text-gray-900">Frequently Asked Questions</h2>
-              <p className="text-xs text-gray-500">Quick solutions to common queries</p>
+              <h2 className="text-xl font-extrabold text-[#f3f5f8]">Frequently Asked Questions</h2>
+              <p className="text-xs text-[#96a1b4]">Quick solutions to common queries</p>
             </div>
             {selectedCat !== 'all' && (
               <button
                 onClick={() => setSelectedCat('all')}
-                className="text-xs font-semibold text-primary-600 hover:underline self-start sm:self-auto"
+                className="text-xs font-bold text-[#f59e0b] hover:text-[#fbbf24] self-start sm:self-auto"
               >
                 Show All Categories
               </button>
@@ -254,14 +256,14 @@ export default function Support() {
           </div>
 
           {filteredFaqs.length === 0 ? (
-            <div className="text-center py-10 text-gray-500">
+            <div className="text-center py-10 text-[#96a1b4]">
               <p className="text-sm">No matching help articles found for "{searchQuery}".</p>
               <button
                 onClick={() => {
                   setSearchQuery('')
                   setSelectedCat('all')
                 }}
-                className="mt-3 text-xs font-semibold text-primary-600 hover:underline"
+                className="mt-3 text-xs font-bold text-[#f59e0b] hover:underline"
               >
                 Reset Search Filters
               </button>
@@ -273,17 +275,17 @@ export default function Support() {
                 return (
                   <div
                     key={faq.q}
-                    className="border border-gray-100 rounded-xl overflow-hidden transition-colors hover:border-gray-200"
+                    className="border border-[#222939] rounded-xl overflow-hidden transition-colors hover:border-[#f59e0b]/40"
                   >
                     <button
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between p-4 text-left font-medium text-gray-900 text-sm sm:text-base hover:bg-gray-50/50 transition-colors"
+                      className="w-full flex items-center justify-between p-4 text-left font-semibold text-[#f3f5f8] text-sm sm:text-base hover:bg-[#181e2b] transition-colors"
                     >
                       <span className="pr-4">{faq.q}</span>
                       <ChevronDown
                         size={18}
-                        className={`text-gray-400 shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-primary-500' : ''
+                        className={`text-[#657086] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[#f59e0b]' : ''
                         }`}
                       />
                     </button>
@@ -295,9 +297,9 @@ export default function Support() {
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.2 }}
-                          className="overflow-hidden bg-gray-50/70 border-t border-gray-100"
+                          className="overflow-hidden bg-[#181e2b]/60 border-t border-[#222939]"
                         >
-                          <p className="p-4 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                          <p className="p-4 text-xs sm:text-sm text-[#96a1b4] leading-relaxed">
                             {faq.a}
                           </p>
                         </motion.div>
@@ -311,53 +313,53 @@ export default function Support() {
         </div>
 
         {/* Legal & Compliance Hub Section */}
-        <div className="bg-gradient-to-r from-slate-900 to-gray-900 text-white rounded-2xl p-6 md:p-8 shadow-lg">
+        <div className="bg-[#10141d] border border-[#f59e0b]/35 text-[#f3f5f8] rounded-2xl p-6 md:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#f59e0b] uppercase tracking-wider mb-1">
                 <ShieldCheck size={14} /> Trust & Transparency
               </div>
-              <h2 className="text-xl font-serif font-bold">Legal Policies & Agreement Documents</h2>
-              <p className="text-xs text-gray-400 mt-1">Review our terms of use, privacy protections, and refund guarantees.</p>
+              <h2 className="text-xl font-extrabold">Legal Policies & Agreement Documents</h2>
+              <p className="text-xs text-[#96a1b4] mt-1">Review our terms of use, privacy protections, and refund guarantees.</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Link
               to="/terms"
-              className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-4 transition-all group"
+              className="bg-[#181e2b] hover:bg-[#1f2737] border border-[#222939] rounded-xl p-4 transition-all group"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="font-bold text-sm text-white group-hover:text-primary-400 transition-colors">Terms of Service</span>
-                <ExternalLink size={14} className="text-gray-400 group-hover:text-white" />
+                <span className="font-bold text-sm text-[#f3f5f8] group-hover:text-[#f59e0b] transition-colors">Terms of Service</span>
+                <ExternalLink size={14} className="text-[#657086] group-hover:text-[#f59e0b]" />
               </div>
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-[#96a1b4] leading-relaxed">
                 Platform usage guidelines, seller responsibilities, and buyer/renter rights.
               </p>
             </Link>
 
             <Link
               to="/privacy"
-              className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-4 transition-all group"
+              className="bg-[#181e2b] hover:bg-[#1f2737] border border-[#222939] rounded-xl p-4 transition-all group"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="font-bold text-sm text-white group-hover:text-primary-400 transition-colors">Privacy Policy</span>
-                <ExternalLink size={14} className="text-gray-400 group-hover:text-white" />
+                <span className="font-bold text-sm text-[#f3f5f8] group-hover:text-[#f59e0b] transition-colors">Privacy Policy</span>
+                <ExternalLink size={14} className="text-[#657086] group-hover:text-[#f59e0b]" />
               </div>
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-[#96a1b4] leading-relaxed">
                 How we protect your personal data, secure contact information, and handle analytics.
               </p>
             </Link>
 
             <Link
               to="/refund"
-              className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-4 transition-all group"
+              className="bg-[#181e2b] hover:bg-[#1f2737] border border-[#222939] rounded-xl p-4 transition-all group"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="font-bold text-sm text-white group-hover:text-primary-400 transition-colors">Refund & Cancellation</span>
-                <ExternalLink size={14} className="text-gray-400 group-hover:text-white" />
+                <span className="font-bold text-sm text-[#f3f5f8] group-hover:text-[#f59e0b] transition-colors">Refund & Cancellation</span>
+                <ExternalLink size={14} className="text-[#657086] group-hover:text-[#f59e0b]" />
               </div>
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-[#96a1b4] leading-relaxed">
                 Free listing details, removing listings, and help with previous payments.
               </p>
             </Link>
@@ -366,14 +368,13 @@ export default function Support() {
 
         {/* Direct Contact & Live Support Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* WhatsApp Support Card */}
-          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 flex flex-col justify-between">
+          <div className="bg-[#10141d] border border-emerald-500/30 rounded-2xl p-6 flex flex-col justify-between">
             <div>
-              <div className="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center mb-4 shadow-md shadow-emerald-500/20">
+              <div className="w-10 h-10 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 rounded-xl flex items-center justify-center mb-4">
                 <MessageSquare size={20} />
               </div>
-              <h3 className="font-bold text-gray-900 text-base mb-1">WhatsApp Live Chat</h3>
-              <p className="text-xs text-gray-600 leading-relaxed mb-4">
+              <h3 className="font-bold text-[#f3f5f8] text-base mb-1">WhatsApp Live Chat</h3>
+              <p className="text-xs text-[#96a1b4] leading-relaxed mb-4">
                 Chat directly with our support executive on WhatsApp for instant assistance.
               </p>
             </div>
@@ -381,45 +382,43 @@ export default function Support() {
               href="https://wa.me/919359854302?text=Hi%20Bharat%20Properties%20Support,%20I%20need%20help%20with..."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors shadow-sm"
+              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-[#080a0f] py-2.5 px-4 rounded-lg text-xs font-bold transition-colors"
             >
               Start WhatsApp Chat <ExternalLink size={14} />
             </a>
           </div>
 
-          {/* Email Care */}
-          <div className="bg-white border border-gray-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+          <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6 flex flex-col justify-between">
             <div>
-              <div className="w-10 h-10 bg-orange-50 text-primary-500 rounded-xl flex items-center justify-center mb-4">
+              <div className="w-10 h-10 bg-[#f59e0b]/15 border border-[#f59e0b]/30 text-[#f59e0b] rounded-xl flex items-center justify-center mb-4">
                 <Mail size={20} />
               </div>
-              <h3 className="font-bold text-gray-900 text-base mb-1">Email Support Desk</h3>
-              <p className="text-xs text-gray-600 leading-relaxed mb-4">
+              <h3 className="font-bold text-[#f3f5f8] text-base mb-1">Email Support Desk</h3>
+              <p className="text-xs text-[#96a1b4] leading-relaxed mb-4">
                 Send us a detailed inquiry. We respond to all support emails within 24 hours.
               </p>
             </div>
             <a
               href="mailto:bharatestates3@gmail.com"
-              className="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors"
+              className="btn-primary justify-center py-2.5 px-4 text-xs"
             >
               bharatestates3@gmail.com
             </a>
           </div>
 
-          {/* Phone Hotline */}
-          <div className="bg-white border border-gray-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+          <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6 flex flex-col justify-between">
             <div>
-              <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-4">
+              <div className="w-10 h-10 bg-sky-500/15 border border-sky-500/30 text-sky-400 rounded-xl flex items-center justify-center mb-4">
                 <Phone size={20} />
               </div>
-              <h3 className="font-bold text-gray-900 text-base mb-1">Toll-Free & Phone</h3>
-              <p className="text-xs text-gray-600 leading-relaxed mb-4">
+              <h3 className="font-bold text-[#f3f5f8] text-base mb-1">Toll-Free & Phone</h3>
+              <p className="text-xs text-[#96a1b4] leading-relaxed mb-4">
                 Speak directly to our customer care team. Available Mon–Sat, 9:00 AM – 7:00 PM.
               </p>
             </div>
             <a
               href="tel:+919359854302"
-              className="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-900 py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors"
+              className="btn-outline justify-center py-2.5 px-4 text-xs"
             >
               +91 9359854302
             </a>

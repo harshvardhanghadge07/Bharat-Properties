@@ -12,21 +12,21 @@ export default function VerifyEmail() {
   }, [navigate])
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 pt-16">
+    <div className="min-h-screen bg-[#080a0f] flex items-center justify-center px-4 pt-20 pb-12">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md text-center"
+        className="bg-[#10141d] border border-[#222939] rounded-2xl shadow-2xl shadow-black/50 p-8 w-full max-w-md text-center"
       >
-        <div className="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center mx-auto mb-3">
-          <Building2 size={24} className="text-white" />
+        <div className="w-12 h-12 bg-[#f59e0b] rounded-xl flex items-center justify-center mx-auto mb-3">
+          <Building2 size={24} className="text-[#080a0f]" />
         </div>
         <div className="space-y-4">
-          <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle2 size={28} className="text-green-500" />
+          <div className="w-14 h-14 bg-emerald-500/15 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle2 size={28} className="text-emerald-400" />
           </div>
-          <h1 className="text-xl font-bold text-gray-900">Email Verification Not Required</h1>
-          <p className="text-sm text-gray-600">
+          <h1 className="text-xl font-extrabold text-[#f3f5f8]">Email Verification Not Required</h1>
+          <p className="text-sm text-[#96a1b4]">
             Email verification is no longer required on Bharat Properties. Redirecting you to home page…
           </p>
           <Link to="/" className="btn-primary inline-flex justify-center py-2.5 px-6 mt-2">

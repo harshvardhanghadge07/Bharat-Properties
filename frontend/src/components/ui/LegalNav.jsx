@@ -12,7 +12,7 @@ export default function LegalNav() {
   ]
 
   return (
-    <div className="bg-white border-b border-gray-200 sticky top-16 z-30 shadow-xs mb-8">
+    <div className="bg-[#080a0f]/90 backdrop-blur-md border-b border-[#222939] sticky top-16 z-30 mb-8">
       <div className="max-w-4xl mx-auto px-4 flex items-center justify-center sm:justify-start gap-2 overflow-x-auto py-2.5 scrollbar-none">
         {links.map((item) => {
           const Icon = item.icon
@@ -21,10 +21,10 @@ export default function LegalNav() {
             <Link
               key={item.href}
               to={item.href}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
                 isActive
-                  ? 'bg-primary-500 text-white shadow-sm shadow-orange-500/20'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-[#f59e0b] text-[#080a0f]'
+                  : 'text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]'
               }`}
             >
               <Icon size={15} />

@@ -20,34 +20,33 @@ export default function PropertyListItem({ property }) {
 
   return (
     <div className="card flex flex-col sm:flex-row group">
-      <Link to={`/properties/${property.id}`} className="relative w-full sm:w-64 self-start shrink-0 bg-stone-100">
+      <Link to={`/properties/${property.id}`} className="relative w-full sm:w-64 self-start shrink-0 bg-[#181e2b]">
         <PropertyImage src={img} alt={property.title} sizes="(max-width: 640px) 100vw, 256px" className="block w-full h-auto" />
-        <span className={`badge absolute top-3 left-3 ${TYPE_COLORS[property.type]}`}>{TYPE_LABELS[property.type] || property.type}</span>
-        {property.featured && <span className="badge absolute top-3 right-3 bg-primary-500 text-white">Featured</span>}
+        <span className={`badge absolute top-3 left-3 backdrop-blur-md ${TYPE_COLORS[property.type]}`}>{TYPE_LABELS[property.type] || property.type}</span>
+        {property.featured && <span className="badge absolute top-3 right-3 bg-[#f59e0b] text-[#080a0f]">Featured</span>}
       </Link>
       <div className="min-w-0 min-h-0 flex-1 p-5 flex flex-col justify-between">
       <div>
           <div className="flex items-center gap-2 mb-1">
-            <p className="text-2xl font-bold text-primary-500">{formatPrice(property.price)}</p>
+            <p className="text-2xl font-extrabold text-[#f59e0b]">{formatPrice(property.price)}</p>
             {(property.owner?.emailVerified || property.owner?.phoneVerified) && <VerifiedBadge />}
           </div>
           <Link to={`/properties/${property.id}`}>
-          
-            <h3 className="font-semibold text-gray-900 text-base mb-1 hover:text-primary-500 transition-colors line-clamp-1">{property.title}</h3>
+            <h3 className="font-bold text-[#f3f5f8] text-base mb-1 hover:text-[#fbbf24] transition-colors line-clamp-1">{property.title}</h3>
           </Link>
-          <div className="flex items-center gap-1 text-gray-500 text-xs mb-3">
-            <MapPin size={12} /><span>{property.location}</span>
+          <div className="flex items-center gap-1 text-[#96a1b4] text-xs mb-3">
+            <MapPin size={12} className="text-[#657086]" /><span>{property.location}</span>
           </div>
-          <p className="text-gray-500 text-sm line-clamp-2">{property.description}</p>
+          <p className="text-[#96a1b4] text-sm line-clamp-2">{property.description}</p>
         </div>
-        <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-          <div className="flex gap-4 text-xs text-gray-500">
+        <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#222939]">
+          <div className="flex gap-4 text-xs text-[#96a1b4] font-medium">
             {config.bedrooms && property.bedrooms > 0 && <span className="flex items-center gap-1"><BedDouble size={13} />{property.bedrooms} BHK</span>}
             {config.bathrooms && property.bathrooms > 0 && <span className="flex items-center gap-1"><Bath size={13} />{property.bathrooms} Bath</span>}
             <span className="flex items-center gap-1"><Maximize2 size={13} />{formatArea(property.areaSqft)}</span>
           </div>
-          <button onClick={handleLike} className="p-2 rounded-full hover:bg-red-50 transition-colors">
-            <Heart size={16} className={liked ? 'fill-red-500 text-red-500' : 'text-gray-400'} />
+          <button onClick={handleLike} className="p-2 rounded-full hover:bg-[#181e2b] transition-colors">
+            <Heart size={16} className={liked ? 'fill-[#f59e0b] text-[#f59e0b]' : 'text-[#657086]'} />
           </button>
         </div>
       </div>

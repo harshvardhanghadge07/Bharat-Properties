@@ -51,17 +51,17 @@ export default function PropertyDetail() {
   }
 
   if (isLoading) return (
-    <div className="pt-16 max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="pt-20 max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8 bg-[#080a0f] min-h-screen">
       <div className="lg:col-span-2 space-y-4">
         <Skeleton className="h-96 rounded-2xl" />
-        <Skeleton className="h-48 rounded-xl" />
+        <Skeleton className="h-48 rounded-2xl" />
       </div>
-      <Skeleton className="h-80 rounded-xl" />
+      <Skeleton className="h-80 rounded-2xl" />
     </div>
   )
 
-  if (isError) return <div className="pt-24 pb-16 text-center text-gray-500" role="status"><p>We couldn’t load this property. Please try again.</p><button onClick={() => refetch()} className="btn-primary mt-4">Try again</button></div>
-  if (!property) return <div className="pt-24 text-center text-gray-500">Property not found</div>
+  if (isError) return <div className="pt-28 pb-16 text-center text-[#96a1b4] bg-[#080a0f] min-h-screen" role="status"><p>We couldn’t load this property. Please try again.</p><button onClick={() => refetch()} className="btn-primary mt-4">Try again</button></div>
+  if (!property) return <div className="pt-28 text-center text-[#96a1b4] bg-[#080a0f] min-h-screen">Property not found</div>
 
   const liked = isFavorite(property.id)
   const handleLike = () => {
@@ -80,7 +80,6 @@ export default function PropertyDetail() {
   )
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
 
-  // Google Maps embed — uses exact lat/lng if the listing has them, otherwise falls back to address query
   const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
   const isRealApiKey = mapsApiKey && !mapsApiKey.includes('AIzaSyDwPxG') && mapsApiKey.length > 20
   const hasMapPin = Number.isFinite(property.lat) && Number.isFinite(property.lng)
@@ -93,21 +92,21 @@ export default function PropertyDetail() {
   const mapDirectionsUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`
 
   return (
-    <div className="pt-16 bg-gray-50 min-h-screen">
+    <div className="pt-16 bg-[#080a0f] min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Breadcrumb */}
-        <nav className="text-xs text-gray-500 mb-6 flex items-center gap-2">
-          <Link to="/" className="hover:text-primary-500">Home</Link> /
-          <Link to="/properties" className="hover:text-primary-500">Properties</Link> /
-          <span className="text-gray-800 font-medium truncate">{property.title}</span>
+        <nav className="text-xs text-[#657086] mb-6 flex items-center gap-2">
+          <Link to="/" className="hover:text-[#f59e0b]">Home</Link> /
+          <Link to="/properties" className="hover:text-[#f59e0b]">Properties</Link> /
+          <span className="text-[#f3f5f8] font-semibold truncate">{property.title}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left: Gallery + Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Gallery */}
-            <div className="bg-white rounded-2xl overflow-hidden shadow-sm">
-              <div className="relative w-full bg-gray-100">
+            <div className="bg-[#10141d] border border-[#222939] rounded-2xl overflow-hidden">
+              <div className="relative w-full bg-[#181e2b]">
                 <PropertyImage
                   src={images[imgIdx]} 
                   alt={property.title} 
@@ -123,45 +122,45 @@ export default function PropertyDetail() {
                 {images.length > 1 && (
                   <>
                     <button onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors">
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#080a0f]/80 border border-white/15 text-[#f3f5f8] rounded-full flex items-center justify-center backdrop-blur-md hover:bg-[#181e2b] transition-colors">
                       <ChevronLeft size={18} />
                     </button>
                     <button onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors">
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#080a0f]/80 border border-white/15 text-[#f3f5f8] rounded-full flex items-center justify-center backdrop-blur-md hover:bg-[#181e2b] transition-colors">
                       <ChevronRight size={18} />
                     </button>
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
                       {images.map((_, i) => (
                         <button key={i} onClick={() => setImgIdx(i)}
-                          className={`w-2 h-2 rounded-full transition-colors ${i === imgIdx ? 'bg-white' : 'bg-white/50'}`} />
+                          className={`w-2 h-2 rounded-full transition-colors ${i === imgIdx ? 'bg-[#f59e0b]' : 'bg-white/40'}`} />
                       ))}
                     </div>
                   </>
                 )}
                 {/* Badges */}
-                <div className="absolute top-4 left-4 flex gap-2">
-                  <span className={`badge ${TYPE_COLORS[property.type]}`}>{TYPE_LABELS[property.type] || property.type}</span>
-                  {property.featured && <span className="badge bg-primary-500 text-white">Featured</span>}
-                  <span className={`badge ${STATUS_COLORS[property.status] || 'bg-gray-100 text-gray-600'}`}>{property.status === 'ACTIVE' ? 'For sale' : property.status === 'SOLD' ? 'Sold' : 'Archived'}</span>
+                <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                  <span className={`badge backdrop-blur-md ${TYPE_COLORS[property.type]}`}>{TYPE_LABELS[property.type] || property.type}</span>
+                  {property.featured && <span className="badge bg-[#f59e0b] text-[#080a0f]">Featured</span>}
+                  <span className={`badge backdrop-blur-md ${STATUS_COLORS[property.status] || 'bg-[#181e2b] text-[#96a1b4]'}`}>{property.status === 'ACTIVE' ? 'For sale' : property.status === 'SOLD' ? 'Sold' : 'Archived'}</span>
                 </div>
                 {/* Action buttons */}
                 <div className="absolute top-4 right-4 flex gap-2">
-                  <button onClick={handleLike} className="w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow">
-                    <Heart size={16} className={liked ? 'fill-red-500 text-red-500' : 'text-gray-500'} />
+                  <button onClick={handleLike} className="w-9 h-9 bg-[#080a0f]/80 border border-white/15 rounded-full flex items-center justify-center backdrop-blur-md hover:bg-[#181e2b]">
+                    <Heart size={16} className={liked ? 'fill-[#f59e0b] text-[#f59e0b]' : 'text-[#f3f5f8]'} />
                   </button>
                   <button onClick={() => navigator.share?.({ title: property.title, url: window.location.href })}
-                    className="w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow">
-                    <Share2 size={16} className="text-gray-500" />
+                    className="w-9 h-9 bg-[#080a0f]/80 border border-white/15 rounded-full flex items-center justify-center backdrop-blur-md hover:bg-[#181e2b]">
+                    <Share2 size={16} className="text-[#f3f5f8]" />
                   </button>
                 </div>
               </div>
               {/* Thumbnails */}
               {images.length > 1 && (
-                <div className="flex gap-2 p-3 overflow-x-auto">
+                <div className="flex gap-2 p-3 overflow-x-auto border-t border-[#222939]">
                   {images.map((img, i) => (
                     <button key={i} onClick={() => setImgIdx(i)}
-                      className={`shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-colors ${i === imgIdx ? 'border-primary-500' : 'border-transparent'}`}>
-                      <PropertyImage src={img} alt="" width={160} widths={[80, 160, 240]} sizes="80px" placeholderHeight={0} className="w-full h-full object-contain bg-stone-100" />
+                      className={`shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-colors ${i === imgIdx ? 'border-[#f59e0b]' : 'border-transparent opacity-70 hover:opacity-100'}`}>
+                      <PropertyImage src={img} alt="" width={160} widths={[80, 160, 240]} sizes="80px" placeholderHeight={0} className="w-full h-full object-contain bg-[#181e2b]" />
                     </button>
                   ))}
                 </div>
@@ -169,47 +168,47 @@ export default function PropertyDetail() {
             </div>
 
             {/* Info card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <p className="text-3xl font-bold text-primary-500">{formatPrice(property.price)}</p>
-                  <p className="text-gray-400 text-xs mt-0.5">
+                  <p className="text-3xl font-extrabold text-[#f59e0b]">{formatPrice(property.price)}</p>
+                  <p className="text-[#657086] text-xs font-semibold mt-0.5">
                     ₹{Math.round(property.price / property.areaSqft).toLocaleString('en-IN')} /sq.ft
                   </p>
                 </div>
               </div>
-              <h1 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">{property.title}</h1>
-              <div className="flex items-center gap-1 text-gray-500 text-sm mb-5">
-                <MapPin size={14} className="text-primary-500" />{property.location}, {property.city}, {property.state}
+              <h1 className="text-xl md:text-2xl font-extrabold text-[#f3f5f8] mb-2">{property.title}</h1>
+              <div className="flex items-center gap-1.5 text-[#96a1b4] text-sm mb-5">
+                <MapPin size={14} className="text-[#f59e0b]" />{property.location}, {property.city}, {property.state}
               </div>
 
               {/* Specs row */}
-              <div className="flex flex-wrap gap-6 py-4 border-y border-gray-100 mb-5">
+              <div className="flex flex-wrap gap-6 py-4 border-y border-[#222939] mb-5">
                 {propertyConfig.bedrooms && property.bedrooms != null && (
-                  <div className="flex items-center gap-2">
-                    <BedDouble size={20} className="text-primary-500" />
-                    <div><div className="font-semibold text-gray-900">{property.bedrooms}</div><div className="text-xs text-gray-400">Bedrooms</div></div>
+                  <div className="flex items-center gap-2.5">
+                    <BedDouble size={20} className="text-[#f59e0b]" />
+                    <div><div className="font-bold text-[#f3f5f8]">{property.bedrooms}</div><div className="text-xs text-[#657086]">Bedrooms</div></div>
                   </div>
                 )}
                 {propertyConfig.bathrooms && property.bathrooms != null && (
-                  <div className="flex items-center gap-2">
-                    <Bath size={20} className="text-primary-500" />
-                    <div><div className="font-semibold text-gray-900">{property.bathrooms}</div><div className="text-xs text-gray-400">Bathrooms</div></div>
+                  <div className="flex items-center gap-2.5">
+                    <Bath size={20} className="text-[#f59e0b]" />
+                    <div><div className="font-bold text-[#f3f5f8]">{property.bathrooms}</div><div className="text-xs text-[#657086]">Bathrooms</div></div>
                   </div>
                 )}
-                <div className="flex items-center gap-2">
-                  <Maximize2 size={20} className="text-primary-500" />
-                  <div><div className="font-semibold text-gray-900">{formatArea(property.areaSqft)}</div><div className="text-xs text-gray-400">{propertyConfig.areaLabel.replace(' (sq.ft)', '')}</div></div>
+                <div className="flex items-center gap-2.5">
+                  <Maximize2 size={20} className="text-[#f59e0b]" />
+                  <div><div className="font-bold text-[#f3f5f8]">{formatArea(property.areaSqft)}</div><div className="text-xs text-[#657086]">{propertyConfig.areaLabel.replace(' (sq.ft)', '')}</div></div>
                 </div>
               </div>
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
                 {propertyConfig.details.filter((key) => property.details?.[key] != null && property.details[key] !== '').map((key) => (
-                  <div key={key} className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">{DETAIL_FIELDS[key].label}</dt><dd className="text-sm font-medium text-gray-800 mt-1">{property.details[key]}</dd></div>
+                  <div key={key} className="rounded-xl bg-[#181e2b] border border-[#222939] p-3"><dt className="text-[10px] font-bold uppercase tracking-wider text-[#657086]">{DETAIL_FIELDS[key].label}</dt><dd className="text-sm font-semibold text-[#f3f5f8] mt-1">{property.details[key]}</dd></div>
                 ))}
               </dl>
-              <h2 className="font-semibold text-gray-900 mb-2">Description</h2>
-              <p className="text-gray-600 text-sm leading-relaxed">{property.description}</p>
+              <h2 className="font-bold text-[#f3f5f8] mb-2">Description</h2>
+              <p className="text-[#96a1b4] text-sm leading-relaxed">{property.description}</p>
             </div>
 
             {/* EMI Calculator */}
@@ -217,12 +216,12 @@ export default function PropertyDetail() {
 
             {/* Amenities */}
             {property.amenities?.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-sm">
-                <h2 className="font-semibold text-gray-900 mb-4">Amenities</h2>
+              <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6">
+                <h2 className="font-bold text-[#f3f5f8] mb-4">Amenities</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {property.amenities.map((a) => (
-                    <div key={a} className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle2 size={16} className="text-primary-500 shrink-0" />{a}
+                    <div key={a} className="flex items-center gap-2 text-sm text-[#96a1b4]">
+                      <CheckCircle2 size={16} className="text-[#f59e0b] shrink-0" />{a}
                     </div>
                   ))}
                 </div>
@@ -230,19 +229,19 @@ export default function PropertyDetail() {
             )}
 
             {/* Location — Google Map */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-semibold text-gray-900">Location</h2>
+                <h2 className="font-bold text-[#f3f5f8]">Location</h2>
                 <a
                   href={mapDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-primary-500 font-medium hover:underline flex items-center gap-1"
+                  className="text-xs text-[#f59e0b] font-semibold hover:text-[#fbbf24] flex items-center gap-1"
                 >
                   Get Directions <MapPin size={12} />
                 </a>
               </div>
-              <div className="rounded-xl overflow-hidden border border-gray-100 h-72">
+              <div className="rounded-xl overflow-hidden border border-[#222939] h-72">
                 <iframe
                   title="Property location map"
                   width="100%"
@@ -255,7 +254,7 @@ export default function PropertyDetail() {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               </div>
-              <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
+              <p className="text-xs text-[#657086] mt-2 flex items-center gap-1">
                 <MapPin size={12} /> {property.location}, {property.city}, {property.state}
               </p>
             </div>
@@ -264,26 +263,26 @@ export default function PropertyDetail() {
         {/* Right: Contact form */}
           <div className="space-y-4">
             {property.owner?.name && (
-              <div className="bg-white rounded-2xl p-5 shadow-sm">
-                <p className="text-xs text-gray-400 mb-1">Listed by</p>
+              <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#657086] mb-1">Listed by</p>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="font-semibold text-gray-900">{property.owner.name}</p>
+                  <p className="font-bold text-[#f3f5f8]">{property.owner.name}</p>
                   {(property.owner.emailVerified || property.owner.phoneVerified) && <VerifiedBadge size="md" />}
                 </div>
               </div>
             )}
-            <div className="bg-white rounded-2xl p-6 shadow-sm sticky top-24">
-              <h3 className="font-bold text-gray-900 mb-4">Contact Lister</h3>
+            <div className="bg-[#10141d] border border-[#222939] rounded-2xl p-6 sticky top-24">
+              <h3 className="font-extrabold text-[#f3f5f8] mb-4">Contact Lister</h3>
               {submitted?.propertyId === id ? (
                 <div className="text-center py-8">
-                  <CheckCircle2 size={48} className="text-green-500 mx-auto mb-3" />
-                  <p className="font-semibold text-gray-900">{submitted.emailDelivered ? 'Inquiry sent to the lister!' : 'Inquiry saved'}</p>
-                  <p className="text-sm text-gray-500 mt-1">{submitted.emailDelivered ? 'Your inquiry was emailed to the listing owner. They can reply directly to you.' : 'We could not email the lister right now. Please use their WhatsApp or phone contact if available.'}</p>
+                  <CheckCircle2 size={48} className="text-emerald-400 mx-auto mb-3" />
+                  <p className="font-bold text-[#f3f5f8]">{submitted.emailDelivered ? 'Inquiry sent to the lister!' : 'Inquiry saved'}</p>
+                  <p className="text-sm text-[#96a1b4] mt-1">{submitted.emailDelivered ? 'Your inquiry was emailed to the listing owner. They can reply directly to you.' : 'We could not email the lister right now. Please use their WhatsApp or phone contact if available.'}</p>
                 </div>
               ) : (
                 <form id="lister-inquiry" onSubmit={handleSubmit} className="space-y-3">
-                  <p className="text-xs text-gray-500">Your message goes directly to the lister’s account email.</p>
-                  {inquiryMutation.isError && <p role="alert" className="text-sm text-red-600">{inquiryMutation.error?.error || 'Could not send your inquiry. Please try again.'}</p>}
+                  <p className="text-xs text-[#96a1b4]">Your message goes directly to the lister’s account email.</p>
+                  {inquiryMutation.isError && <p role="alert" className="text-sm text-rose-400">{inquiryMutation.error?.error || 'Could not send your inquiry. Please try again.'}</p>}
                   <input required value={form.name} onChange={(e) => setForm({...form, name: e.target.value})}
                     className="input-field" placeholder="Your Name" />
                   <input required type="email" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})}
@@ -304,17 +303,17 @@ export default function PropertyDetail() {
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-semibold py-3 rounded-xl transition-colors text-sm"
+                className="mt-3 w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-[#080a0f] font-bold py-3 rounded-lg transition-colors text-sm"
               >
                 <MessageCircle size={17} /> Chat on WhatsApp
-              </a> : <p className="mt-3 text-xs text-gray-500">The lister has not added a WhatsApp number.</p>}
+              </a> : <p className="mt-3 text-xs text-[#657086]">The lister has not added a WhatsApp number.</p>}
 
               {/* Phone */}
-              <div className="mt-4 pt-4 border-t border-gray-100 flex flex-col gap-2">
-                {ownerPhone && <a href={`tel:+${ownerPhone}`} className="flex items-center gap-2 text-sm text-gray-600 hover:text-primary-500 transition-colors">
-                  <Phone size={15} className="text-primary-500" /> +{ownerPhone}
+              <div className="mt-4 pt-4 border-t border-[#222939] flex flex-col gap-2">
+                {ownerPhone && <a href={`tel:+${ownerPhone}`} className="flex items-center gap-2 text-sm text-[#96a1b4] hover:text-[#f59e0b] transition-colors">
+                  <Phone size={15} className="text-[#f59e0b]" /> +{ownerPhone}
                 </a>}
-                <p className="flex items-center gap-2 text-xs text-gray-500"><Mail size={15} className="text-primary-500" /> Email inquiries use the lister’s login email.</p>
+                <p className="flex items-center gap-2 text-xs text-[#657086]"><Mail size={15} className="text-[#f59e0b]" /> Email inquiries use the lister’s login email.</p>
               </div>
             </div>
           </div>

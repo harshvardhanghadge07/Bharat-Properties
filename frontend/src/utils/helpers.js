@@ -43,27 +43,27 @@ export const TYPE_LABELS = {
 }
 
 export const TYPE_COLORS = {
-  OFFICE_SPACE: 'bg-sky-100 text-sky-700',
-  COMMERCIAL_BUILDING: 'bg-amber-100 text-amber-700',
-  AGRICULTURAL_LAND: 'bg-emerald-100 text-emerald-700',
-  APARTMENT:       'bg-blue-100 text-blue-700',
-  VILLA:           'bg-purple-100 text-purple-700',
-  PLOT:            'bg-green-100 text-green-700',
-  COMMERCIAL:      'bg-yellow-100 text-yellow-700',
-  PENTHOUSE:       'bg-pink-100 text-pink-700',
-  FARMHOUSE:       'bg-teal-100 text-teal-700',
-  PG_HOSTEL:       'bg-orange-100 text-orange-700',
-  ROW_HOUSE:       'bg-indigo-100 text-indigo-700',
-  INDUSTRIAL_LAND: 'bg-gray-100 text-gray-700',
-  SHOP_SHOWROOM:   'bg-red-100 text-red-700',
-  WAREHOUSE:       'bg-stone-100 text-stone-700',
-  HOTEL_RESORT:    'bg-rose-100 text-rose-700',
-  BUNGALOW:        'bg-lime-100 text-lime-700',
+  OFFICE_SPACE: 'bg-[#080a0f]/80 text-sky-300 border border-sky-400/30',
+  COMMERCIAL_BUILDING: 'bg-[#080a0f]/80 text-amber-300 border border-amber-400/30',
+  AGRICULTURAL_LAND: 'bg-[#080a0f]/80 text-emerald-300 border border-emerald-400/30',
+  APARTMENT:       'bg-[#080a0f]/80 text-blue-300 border border-blue-400/30',
+  VILLA:           'bg-[#080a0f]/80 text-purple-300 border border-purple-400/30',
+  PLOT:            'bg-[#080a0f]/80 text-emerald-300 border border-emerald-400/30',
+  COMMERCIAL:      'bg-[#080a0f]/80 text-yellow-300 border border-yellow-400/30',
+  PENTHOUSE:       'bg-[#080a0f]/80 text-pink-300 border border-pink-400/30',
+  FARMHOUSE:       'bg-[#080a0f]/80 text-teal-300 border border-teal-400/30',
+  PG_HOSTEL:       'bg-[#080a0f]/80 text-orange-300 border border-orange-400/30',
+  ROW_HOUSE:       'bg-[#080a0f]/80 text-indigo-300 border border-indigo-400/30',
+  INDUSTRIAL_LAND: 'bg-[#080a0f]/80 text-slate-300 border border-slate-400/30',
+  SHOP_SHOWROOM:   'bg-[#080a0f]/80 text-rose-300 border border-rose-400/30',
+  WAREHOUSE:       'bg-[#080a0f]/80 text-stone-300 border border-stone-400/30',
+  HOTEL_RESORT:    'bg-[#080a0f]/80 text-rose-300 border border-rose-400/30',
+  BUNGALOW:        'bg-[#080a0f]/80 text-lime-300 border border-lime-400/30',
 }
 
 export const STATUS_COLORS = {
-  ACTIVE: 'bg-green-100 text-green-700',
-  SOLD:   'bg-red-100 text-red-700',
+  ACTIVE: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+  SOLD:   'bg-rose-500/15 text-rose-400 border border-rose-500/30',
 }
 
 // Backward compat — full lists now come from indiaData

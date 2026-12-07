@@ -23,7 +23,7 @@ export default function Navbar() {
     setUserMenu(false)
   }, [location])
 
-  const txt = 'text-stone-700'
+  const txt = 'text-[#96a1b4]'
 
   const handleLogout = () => { logout(); setUserMenu(false); navigate('/') }
 
@@ -32,13 +32,13 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 bg-dark flex items-center justify-center">
-              <Building2 size={20} className="text-white" />
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-9 h-9 rounded-lg bg-[#f59e0b] flex items-center justify-center shadow-lg shadow-amber-500/20">
+              <Building2 size={19} className="text-[#080a0f]" />
             </div>
             <div>
-              <span className="font-serif text-[27px] leading-none text-dark">BHARAT</span>
-              <span className="block text-[8px] text-stone-500 tracking-[0.3em] uppercase leading-none mt-1">Properties · India</span>
+              <span className="font-extrabold uppercase tracking-[0.14em] text-sm leading-none text-[#f3f5f8]">BHARAT</span>
+              <span className="block text-[9px] font-bold text-[#657086] tracking-[0.26em] uppercase leading-none mt-1">Properties · India</span>
             </div>
           </Link>
 
@@ -48,7 +48,7 @@ export default function Navbar() {
               <Link
                 key={l.label}
                 to={l.href}
-                className={`px-4 py-2 rounded-md text-sm font-medium hover:text-primary-500 transition-colors ${txt}`}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold hover:text-[#f3f5f8] transition-colors ${txt}`}
               >
                 {l.label}
               </Link>
@@ -65,13 +65,13 @@ export default function Navbar() {
                   onClick={() => setUserMenu(!userMenu)}
                   aria-expanded={userMenu}
                   aria-label="Account menu"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 bg-white hover:shadow-md transition-all"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#222939] bg-[#10141d] hover:bg-[#181e2b] transition-all"
                 >
-                  <div className="w-7 h-7 bg-primary-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                  <div className="w-7 h-7 bg-[#f59e0b] rounded-md flex items-center justify-center text-[#080a0f] text-xs font-extrabold">
                     {getInitials(user?.name)}
                   </div>
-                  <span className="text-sm font-medium text-gray-700">{user?.name?.split(' ')[0]}</span>
-                  <ChevronDown size={14} className="text-gray-500" />
+                  <span className="text-sm font-semibold text-[#f3f5f8]">{user?.name?.split(' ')[0]}</span>
+                  <ChevronDown size={14} className="text-[#96a1b4]" />
                 </button>
                 <AnimatePresence>
                   {userMenu && (
@@ -79,27 +79,27 @@ export default function Navbar() {
                       initial={{ opacity: 0, y: 8, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                      className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50"
+                      className="absolute right-0 mt-2 w-52 bg-[#10141d] rounded-xl shadow-2xl shadow-black/60 border border-[#222939] py-2 z-50"
                     >
                       {user?.role === 'ADMIN' && (
-                        <Link to="/admin" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                        <Link to="/admin" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]">
                           <LayoutDashboard size={15} /> Admin Dashboard
                         </Link>
                       )}
-                      <Link to="/profile" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <Link to="/profile" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]">
                         <User size={15} /> My Profile
                       </Link>
-                      <Link to="/my-listings" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <Link to="/my-listings" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]">
                         <Building2 size={15} /> My Listings
                       </Link>
-                      <Link to="/favorites" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <Link to="/favorites" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]">
                         <Heart size={15} /> My Favorites
                       </Link>
-                      <Link to="/terms" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <Link to="/terms" onClick={() => setUserMenu(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b]">
                         <Shield size={15} /> Legal & Policies
                       </Link>
-                      <hr className="my-1" />
-                      <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50">
+                      <hr className="my-1 border-[#222939]" />
+                      <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-rose-400 hover:bg-rose-500/10">
                         <LogOut size={15} /> Logout
                       </button>
                     </motion.div>
@@ -116,7 +116,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile hamburger */}
-          <button className={`md:hidden p-2 ${txt}`} aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
+          <button className="md:hidden p-2 text-[#f3f5f8]" aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
@@ -129,23 +129,23 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="md:hidden bg-white border-t border-gray-100 overflow-hidden"
+            className="md:hidden bg-[#0c1018] border-t border-[#222939] overflow-hidden"
           >
             <div className="px-4 py-4 space-y-1">
               {isAuthenticated && (
                 <Link
                   to="/profile"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 p-3 mb-3 bg-primary-50/60 hover:bg-primary-50 rounded-xl border border-primary-100 transition-colors"
+                  className="flex items-center gap-3 p-3 mb-3 bg-[#10141d] hover:bg-[#181e2b] rounded-xl border border-[#222939] transition-colors"
                 >
-                  <div className="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-xs">
+                  <div className="w-10 h-10 bg-[#f59e0b] rounded-lg flex items-center justify-center text-[#080a0f] text-sm font-extrabold shrink-0">
                     {getInitials(user?.name)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-gray-900 truncate">{user?.name || 'User Profile'}</p>
-                    <p className="text-xs text-gray-500 truncate">{user?.email || 'View account details'}</p>
+                    <p className="text-sm font-bold text-[#f3f5f8] truncate">{user?.name || 'User Profile'}</p>
+                    <p className="text-xs text-[#96a1b4] truncate">{user?.email || 'View account details'}</p>
                   </div>
-                  <span className="text-xs text-primary-600 font-semibold bg-white px-2.5 py-1 rounded-md shadow-2xs border border-primary-100 shrink-0">
+                  <span className="text-xs text-[#f59e0b] font-bold bg-[#181e2b] px-2.5 py-1 rounded-md border border-[#222939] shrink-0">
                     My Profile
                   </span>
                 </Link>
@@ -153,42 +153,42 @@ export default function Navbar() {
 
               {navLinks.map((l) => (
                 <Link key={l.label} to={l.href} onClick={() => setMobileOpen(false)}
-                  className="block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
+                  className="block px-3 py-2.5 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b] font-semibold">
                   {l.label}
                 </Link>
               ))}
-              <hr className="my-2" />
+              <hr className="my-2 border-[#222939]" />
               {isAuthenticated ? (
                 <>
                   <Link to="/post-property" onClick={() => setMobileOpen(false)} className="btn-primary w-full justify-center mt-2 mb-3">
                     <Building2 size={16} /> Post Property
                   </Link>
-                  <Link to="/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
-                    <User size={18} className="text-primary-500" /> My Profile
+                  <Link to="/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b] font-medium">
+                    <User size={18} className="text-[#f59e0b]" /> My Profile
                   </Link>
-                  <Link to="/my-listings" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
-                    <Building2 size={18} className="text-gray-500" /> My Listings
+                  <Link to="/my-listings" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b] font-medium">
+                    <Building2 size={18} className="text-[#657086]" /> My Listings
                   </Link>
-                  <Link to="/favorites" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
-                    <Heart size={18} className="text-gray-500" /> My Favorites
+                  <Link to="/favorites" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b] font-medium">
+                    <Heart size={18} className="text-[#657086]" /> My Favorites
                   </Link>
-                  <Link to="/terms" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
-                    <Shield size={18} className="text-gray-500" /> Legal & Policies
+                  <Link to="/terms" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b] font-medium">
+                    <Shield size={18} className="text-[#657086]" /> Legal & Policies
                   </Link>
                   {user?.role === 'ADMIN' && (
-                    <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
-                      <LayoutDashboard size={18} className="text-gray-500" /> Admin Dashboard
+                    <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[#96a1b4] hover:text-[#f3f5f8] hover:bg-[#181e2b] font-medium">
+                      <LayoutDashboard size={18} className="text-[#657086]" /> Admin Dashboard
                     </Link>
                   )}
-                  <hr className="my-2" />
-                  <button onClick={handleLogout} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-red-500 font-medium hover:bg-red-50 rounded-lg text-left">
+                  <hr className="my-2 border-[#222939]" />
+                  <button onClick={handleLogout} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-rose-400 font-medium hover:bg-rose-500/10 rounded-lg text-left">
                     <LogOut size={18} /> Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 text-gray-700 font-medium hover:bg-gray-50 rounded-lg">
-                    <User size={18} className="text-gray-500" /> Login
+                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 text-[#96a1b4] hover:text-[#f3f5f8] font-medium hover:bg-[#181e2b] rounded-lg">
+                    <User size={18} className="text-[#657086]" /> Login
                   </Link>
                   <Link to="/post-property" onClick={() => setMobileOpen(false)} className="btn-primary w-full justify-center mt-2">
                     <Building2 size={16} /> Post Property
