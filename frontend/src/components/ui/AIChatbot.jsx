@@ -139,16 +139,16 @@ export default function AIChatbot() {
             <span className="text-[9px] font-bold mt-0.5">Home</span>
           </Link>
 
-          {/* 2. Browse Properties */}
+          {/* 2. Nearby Map (within 5 km radius) */}
           <Link
-            to="/properties"
-            aria-label="Browse properties"
+            to="/map"
+            aria-label="Nearby properties map"
             className={`flex flex-col items-center justify-center w-12 h-10 rounded-xl transition-colors ${
-              path.startsWith('/properties') ? 'text-[#60a5fa]' : 'text-[#64748b] hover:text-[#f4f7fc]'
+              path === '/map' ? 'text-[#60a5fa]' : 'text-[#64748b] hover:text-[#f4f7fc]'
             }`}
           >
-            <MapIcon size={20} strokeWidth={path.startsWith('/properties') ? 2.4 : 1.9} />
-            <span className="text-[9px] font-bold mt-0.5">Explore</span>
+            <MapIcon size={20} strokeWidth={path === '/map' ? 2.4 : 1.9} />
+            <span className="text-[9px] font-bold mt-0.5">Map</span>
           </Link>
 
           {/* 3. CENTER: Glowing "Ask Bharat" AI Orb Button */}

@@ -6,7 +6,6 @@ import { useAuthStore } from '../../store/useAuthStore'
 import { getInitials } from '../../utils/helpers'
 
 const navLinks = [
-  { label: 'Home', href: '/' },
   { label: 'Explore', href: '/properties' },
   { label: 'Support', href: '/support' },
   { label: 'About', href: '/about' },
