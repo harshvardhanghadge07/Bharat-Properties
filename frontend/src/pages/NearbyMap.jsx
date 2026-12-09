@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   MapContainer,
@@ -17,16 +17,11 @@ import {
   Search,
   X,
   Loader2,
-  ArrowUpRight,
-  BedDouble,
-  Bath,
-  Maximize2,
   Layers,
   AlertCircle,
 } from 'lucide-react'
 import { propertyApi } from '../services/api'
-import { formatArea, formatPrice, TYPE_LABELS } from '../utils/helpers'
-import { getPropertyConfig } from '../utils/propertyFields'
+import { formatPrice } from '../utils/helpers'
 import useSEO from '../hooks/useSEO'
 
 const DEFAULT_RADIUS_KM = 5
@@ -57,7 +52,7 @@ const createUserIcon = () =>
     iconAnchor: [0, 0],
   })
 
-const createPropertyPriceIcon = (priceText, isSelected) =>
+const createPropertyPriceIcon = (priceText) =>
   L.divIcon({
     className: 'bp-price-pin',
     html: `
@@ -73,12 +68,12 @@ const createPropertyPriceIcon = (priceText, isSelected) =>
         font-weight:800;
         white-space:nowrap;
         cursor:pointer;
-        border:1px solid ${isSelected ? '#ffffff' : 'rgba(59,130,246,0.7)'};
-        background:${isSelected ? '#3b82f6' : '#0e131d'};
-        color:${isSelected ? '#ffffff' : '#f4f7fc'};
+        border:1px solid rgba(59,130,246,0.7);
+        background:#0e131d;
+        color:#f4f7fc;
         box-shadow:0 4px 14px rgba(0,0,0,0.65);
       ">
-        <span style="width:7px;height:7px;border-radius:9999px;background:${isSelected ? '#ffffff' : '#3b82f6'};flex-shrink:0;"></span>
+        <span style="width:7px;height:7px;border-radius:9999px;background:#3b82f6;flex-shrink:0;"></span>
         <span>${priceText}</span>
       </div>
     `,
@@ -108,10 +103,9 @@ function MapController({ center, zoom, radiusKm }) {
   return null
 }
 
-function MapTapHandler({ onPickCenter, onClearSelected }) {
+function MapTapHandler({ onPickCenter }) {
   useMapEvents({
     click(e) {
-      onClearSelected()
       if (!e.latlng) return
       onPickCenter({
         lat: Number(e.latlng.lat.toFixed(6)),
@@ -124,6 +118,7 @@ function MapTapHandler({ onPickCenter, onClearSelected }) {
 }
 
 export default function NearbyMap() {
+  const navigate = useNavigate()
   useSEO({
     title: 'Nearby Properties Map (5 km) | Bharat Properties',
     description: 'Explore properties on the map within a 5 km radius of your current location across India.',
@@ -134,7 +129,6 @@ export default function NearbyMap() {
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_KM)
   const [locating, setLocating] = useState(true)
   const [locationError, setLocationError] = useState('')
-  const [selectedProperty, setSelectedProperty] = useState(null)
   const [mapTheme, setMapTheme] = useState('dark') // 'dark' | 'satellite'
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -230,13 +224,6 @@ export default function NearbyMap() {
       .sort((a, b) => (a._distanceKm ?? 0) - (b._distanceKm ?? 0))
   }, [allPinnedProperties, userCenter, radiusKm])
 
-  // Clear selection if filtered out
-  useEffect(() => {
-    if (selectedProperty && !nearbyProperties.some((p) => p.id === selectedProperty.id)) {
-      setSelectedProperty(null)
-    }
-  }, [nearbyProperties, selectedProperty])
-
   const userIcon = useMemo(() => createUserIcon(), [])
   const fallbackCenter = { lat: 20.5937, lng: 78.9629 }
   const initialCenter = userCenter || fallbackCenter
@@ -250,22 +237,18 @@ export default function NearbyMap() {
           zoom={userCenter ? 13 : 5}
           scrollWheelZoom={true}
           zoomControl={false}
-          className="w-full h-full bg-[#05070b]"
+          className={`w-full h-full bg-[#05070b] ${mapTheme === 'dark' ? 'bp-nearby-map-dark' : ''}`}
         >
           <ZoomControl position="bottomright" />
           <TileLayer
             key={mapTheme}
-            attribution={
-              mapTheme === 'dark'
-                ? '&copy; OpenStreetMap &copy; CARTO'
-                : '&copy; Esri &copy; OpenStreetMap'
-            }
+            attribution="&copy; Google Maps"
             url={
               mapTheme === 'satellite'
                 ? 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
-                : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                : 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
             }
-            maxZoom={19}
+            maxZoom={20}
           />
 
           <MapController
@@ -278,7 +261,6 @@ export default function NearbyMap() {
               setLocationError('')
               setUserCenter(pt)
             }}
-            onClearSelected={() => setSelectedProperty(null)}
           />
 
           {/* 5 km Radius Circle + User Center Marker */}
@@ -299,17 +281,18 @@ export default function NearbyMap() {
             <Marker position={[userCenter.lat, userCenter.lng]} icon={userIcon} />
           )}
 
-          {/* Property Pins */}
+          {/* Property Pins (clicking redirects directly to property detail page) */}
           {nearbyProperties.map((property) => (
             <Marker
               key={property.id}
               position={[property._lat, property._lng]}
-              icon={createPropertyPriceIcon(
-                formatPrice(property.price),
-                selectedProperty?.id === property.id
-              )}
+              title={property.title}
+              icon={createPropertyPriceIcon(formatPrice(property.price))}
               eventHandlers={{
-                click: () => setSelectedProperty(property),
+                click: (e) => {
+                  L.DomEvent.stopPropagation(e)
+                  navigate(`/properties/${property.id}`)
+                },
               }}
             />
           ))}
@@ -449,75 +432,6 @@ export default function NearbyMap() {
           )}
         </div>
 
-        {/* ─── Selected Property Bottom Preview Card ─── */}
-        {selectedProperty && (
-          <div className="absolute bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-[360px] z-[1000]">
-            <div className="bg-[#0e131d]/95 backdrop-blur-xl border border-[#20293a] rounded-2xl p-3.5 shadow-2xl shadow-black/80">
-              <div className="flex gap-3">
-                <img
-                  src={selectedProperty.images?.[0] || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=300'}
-                  alt={selectedProperty.title}
-                  className="w-24 h-24 rounded-xl object-cover bg-[#161d2b] shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#60a5fa]">
-                      {TYPE_LABELS[selectedProperty.type] || selectedProperty.type}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProperty(null)}
-                      aria-label="Close property preview"
-                      className="text-[#64748b] hover:text-[#f4f7fc] p-0.5"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                  <h3 className="text-sm font-extrabold text-[#f4f7fc] truncate mt-0.5">
-                    {selectedProperty.title}
-                  </h3>
-                  <p className="text-base font-extrabold text-[#60a5fa] mt-0.5">
-                    {formatPrice(selectedProperty.price)}
-                  </p>
-                  <p className="text-[11px] text-[#94a3b8] truncate flex items-center gap-1 mt-0.5">
-                    <MapPin size={11} className="shrink-0 text-[#64748b]" />
-                    {selectedProperty.location || selectedProperty.city}
-                    {selectedProperty._distanceKm != null && (
-                      <span className="text-[#60a5fa] font-semibold ml-1 shrink-0">
-                        · {selectedProperty._distanceKm.toFixed(1)} km away
-                      </span>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-[#20293a]">
-                <div className="flex items-center gap-3 text-[11px] text-[#94a3b8] font-medium">
-                  {getPropertyConfig(selectedProperty.type).bedrooms && selectedProperty.bedrooms > 0 && (
-                    <span className="flex items-center gap-1">
-                      <BedDouble size={12} /> {selectedProperty.bedrooms}
-                    </span>
-                  )}
-                  {getPropertyConfig(selectedProperty.type).bathrooms && selectedProperty.bathrooms > 0 && (
-                    <span className="flex items-center gap-1">
-                      <Bath size={12} /> {selectedProperty.bathrooms}
-                    </span>
-                  )}
-                  <span className="flex items-center gap-1">
-                    <Maximize2 size={11} /> {formatArea(selectedProperty.areaSqft)}
-                  </span>
-                </div>
-
-                <Link
-                  to={`/properties/${selectedProperty.id}`}
-                  className="inline-flex items-center gap-1 bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors shrink-0"
-                >
-                  View <ArrowUpRight size={13} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   )
