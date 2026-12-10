@@ -1,138 +1,147 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import PropertyCard3D from '../3d/PropertyCard3D'
-import { carouselMove, shouldLoadCarouselImage } from '../../utils/propertyCarousel'
+import { shouldLoadCarouselImage } from '../../utils/propertyCarousel'
 
+const GAP = 16
 const MAX_DOTS = 7
 
+function getSlideWidth(viewportWidth, count) {
+  if (!viewportWidth) return 320
+  if (count <= 1) return viewportWidth < 640 ? viewportWidth : Math.min(500, viewportWidth)
+  if (viewportWidth < 640) return Math.round(viewportWidth * 0.88)
+  if (viewportWidth < 1024) return Math.round(Math.min(440, viewportWidth * 0.62))
+  return Math.round(Math.min(500, viewportWidth * 0.45))
+}
+
 export default function PropertyCarousel({ properties, total, hasMore, loadingMore, loadMore, loadError }) {
-  const railRef = useRef(null)
   const sectionRef = useRef(null)
-  const dragState = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false })
+  const viewportRef = useRef(null)
+  const draggingRef = useRef(false)
+  const wheelLockRef = useRef(0)
 
   const [visible, setVisible] = useState(false)
-  const [position, setPosition] = useState(1)
-  const [canSlide, setCanSlide] = useState(false)
-  const [dragging, setDragging] = useState(false)
+  const [viewportWidth, setViewportWidth] = useState(0)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 
-  const getStep = (rail) =>
-    rail.children[1] ? rail.children[1].offsetLeft - rail.children[0].offsetLeft : rail.clientWidth
-
-  const go = (direction) => {
-    const rail = railRef.current
-    if (!rail) return
-    const maxScroll = rail.scrollWidth - rail.clientWidth
-    const step = getStep(rail)
-    const { target, requestPage } = carouselMove({
-      scrollLeft: rail.scrollLeft,
-      maxScroll,
-      step,
-      direction,
-      hasMore,
-      loadingMore,
-      loadError,
-    })
-    if (requestPage) loadMore()
-    rail.scrollTo({
-      left: target,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    })
-  }
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => setReducedMotion(mq.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
 
   useEffect(() => {
     if (!sectionRef.current) return
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.15 })
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.12 })
     observer.observe(sectionRef.current)
     return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
-    const rail = railRef.current
-    if (!rail) return
-    const updateSlideCapability = () => setCanSlide(rail.scrollWidth > rail.clientWidth + 2)
-    const observer = new ResizeObserver(updateSlideCapability)
-    observer.observe(rail)
-    updateSlideCapability()
+    const el = viewportRef.current
+    if (!el) return
+    const measure = () => setViewportWidth(el.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
     return () => observer.disconnect()
-  }, [properties.length])
+  }, [])
 
-  // Fetch the next API page when user swipes close to the loaded tail
+  const slideWidth = getSlideWidth(viewportWidth, properties.length)
+  const step = slideWidth + GAP
+  const totalTrackWidth =
+    properties.length * slideWidth + Math.max(0, properties.length - 1) * GAP
+  const maxScroll = Math.max(0, totalTrackWidth - viewportWidth)
+  const minX = -maxScroll
+  const maxIndex =
+    properties.length <= 1 || maxScroll <= 2 || step <= 0
+      ? 0
+      : Math.min(properties.length - 1, Math.ceil(maxScroll / step))
+
+  const canSlide = maxIndex > 0
+
   useEffect(() => {
-    if (visible && hasMore && !loadingMore && !loadError && position + 6 >= properties.length) {
+    setActiveIndex((prev) => Math.max(0, Math.min(prev, maxIndex)))
+  }, [maxIndex])
+
+  // Prefetch next page cleanly as the user slides toward the tail
+  useEffect(() => {
+    if (visible && hasMore && !loadingMore && !loadError && activeIndex + 6 >= properties.length) {
       loadMore()
     }
-  }, [visible, hasMore, loadingMore, loadError, position, properties.length, loadMore])
+  }, [visible, hasMore, loadingMore, loadError, activeIndex, properties.length, loadMore])
 
-  const updatePosition = () => {
-    const rail = railRef.current
-    if (!rail) return
-    const step = getStep(rail) || 1
-    setPosition(Math.min(properties.length, Math.max(1, Math.round(rail.scrollLeft / step) + 1)))
+  const goTo = useCallback(
+    (nextIdx) => {
+      const clamped = Math.max(0, Math.min(nextIdx, maxIndex))
+      setActiveIndex(clamped)
+      if (clamped >= maxIndex - 1 && hasMore && !loadingMore && !loadError) {
+        loadMore()
+      }
+    },
+    [maxIndex, hasMore, loadingMore, loadError, loadMore]
+  )
+
+  const targetX = maxIndex === 0 ? 0 : Math.max(minX, Math.min(0, -activeIndex * step))
+
+  const handleDragStart = () => {
+    draggingRef.current = true
+    setIsDragging(true)
   }
 
-  const handleMouseDown = (e) => {
-    const rail = railRef.current
-    if (!rail || e.button !== 0 || e.target.closest('button')) return
-    dragState.current = {
-      active: true,
-      startX: e.pageX - rail.offsetLeft,
-      startScrollLeft: rail.scrollLeft,
-      moved: false,
-    }
-    setDragging(true)
-  }
-
-  const handleMouseMove = (e) => {
-    const rail = railRef.current
-    if (!dragState.current.active || !rail) return
-    const x = e.pageX - rail.offsetLeft
-    const delta = x - dragState.current.startX
-    if (Math.abs(delta) > 6) dragState.current.moved = true
-    if (dragState.current.moved) {
-      e.preventDefault()
-      rail.scrollLeft = dragState.current.startScrollLeft - delta
-    }
-  }
-
-  const stopDrag = () => {
-    if (!dragState.current.active) return
-    dragState.current.active = false
-    setDragging(false)
+  const handleDragEnd = (_event, info) => {
+    setIsDragging(false)
     setTimeout(() => {
-      dragState.current.moved = false
-    }, 40)
+      draggingRef.current = false
+    }, 60)
+
+    if (!canSlide) return
+
+    const threshold = Math.min(90, slideWidth * 0.22)
+    const { offset, velocity } = info
+
+    if (offset.x < -threshold || velocity.x < -300) {
+      const jump = Math.max(1, Math.round(Math.abs(offset.x) / step))
+      goTo(activeIndex + jump)
+    } else if (offset.x > threshold || velocity.x > 300) {
+      const jump = Math.max(1, Math.round(Math.abs(offset.x) / step))
+      goTo(activeIndex - jump)
+    }
   }
 
   const handleClickCapture = (e) => {
-    if (dragState.current.moved) {
+    if (draggingRef.current) {
       e.preventDefault()
       e.stopPropagation()
     }
   }
 
-  // Dot indicators matching the swipeable slider UI (active blue pill + subtle dots)
-  const dotCount = Math.min(properties.length, MAX_DOTS)
-  const activeDotIndex =
-    dotCount <= 1 || properties.length <= 1
-      ? 0
-      : properties.length <= MAX_DOTS
-      ? position - 1
-      : Math.min(dotCount - 1, Math.round(((position - 1) / (properties.length - 1)) * (dotCount - 1)))
-
-  const scrollToDot = (dotIdx) => {
-    const rail = railRef.current
-    if (!rail || dotCount <= 1) return
-    const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth)
-    const step = getStep(rail)
-    const target =
-      properties.length <= MAX_DOTS
-        ? Math.min(maxScroll, dotIdx * step)
-        : Math.round((dotIdx / (dotCount - 1)) * maxScroll)
-    rail.scrollTo({
-      left: target,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    })
+  const handleWheel = (e) => {
+    if (!canSlide) return
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) return
+    const now = Date.now()
+    if (now - wheelLockRef.current < 280) return
+    wheelLockRef.current = now
+    goTo(activeIndex + (e.deltaX > 0 ? 1 : -1))
   }
+
+  // Sliding pill-dot window so every single swipe updates the active dot dynamically
+  const totalStops = maxIndex + 1
+  const visibleDotCount = Math.min(totalStops, MAX_DOTS)
+  const windowStart =
+    totalStops <= MAX_DOTS
+      ? 0
+      : Math.max(0, Math.min(totalStops - MAX_DOTS, activeIndex - Math.floor(MAX_DOTS / 2)))
+
+  const slideTransition = reducedMotion
+    ? { duration: 0 }
+    : { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }
 
   return (
     <div
@@ -140,83 +149,119 @@ export default function PropertyCarousel({ properties, total, hasMore, loadingMo
       className="estate-carousel relative group"
       role="region"
       aria-roledescription="carousel"
-      aria-label="Featured properties slider"
+      aria-label="Featured properties dynamic slider"
     >
-      {/* Subtle desktop side navigation arrows (appear on hover, no auto-loop controls) */}
+      {/* Desktop hover chevrons */}
       {canSlide && (
         <>
           <button
             type="button"
-            onClick={() => go(-1)}
+            onClick={() => goTo(activeIndex - 1)}
+            disabled={activeIndex === 0}
             aria-label="Previous property"
-            className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity items-center justify-center w-9 h-9 rounded-full bg-[#0e131d]/90 border border-[#20293a] hover:border-[#3b82f6] text-[#f4f7fc] shadow-xl absolute -left-3 top-[42%] -translate-y-1/2 z-20"
+            className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 disabled:opacity-0 transition-opacity items-center justify-center w-9 h-9 rounded-full bg-[#0e131d]/95 border border-[#20293a] hover:border-[#3b82f6] text-[#f4f7fc] shadow-xl absolute -left-3 top-[42%] -translate-y-1/2 z-20"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             type="button"
-            onClick={() => go(1)}
+            onClick={() => goTo(activeIndex + 1)}
+            disabled={activeIndex >= maxIndex}
             aria-label="Next property"
-            className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity items-center justify-center w-9 h-9 rounded-full bg-[#0e131d]/90 border border-[#20293a] hover:border-[#3b82f6] text-[#f4f7fc] shadow-xl absolute -right-3 top-[42%] -translate-y-1/2 z-20"
+            className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 disabled:opacity-0 transition-opacity items-center justify-center w-9 h-9 rounded-full bg-[#0e131d]/95 border border-[#20293a] hover:border-[#3b82f6] text-[#f4f7fc] shadow-xl absolute -right-3 top-[42%] -translate-y-1/2 z-20"
           >
             <ChevronRight size={18} />
           </button>
         </>
       )}
 
-      {/* Horizontal swipe / drag sliding rail */}
+      {/* Viewport & spring-physics draggable horizontal track */}
       <div
-        ref={railRef}
-        className={`estate-carousel-rail select-none ${dragging ? 'cursor-grabbing !snap-none' : 'cursor-grab'}`}
-        onScroll={updatePosition}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={stopDrag}
-        onMouseLeave={stopDrag}
-        onDragStart={(e) => e.preventDefault()}
-        onClickCapture={handleClickCapture}
+        ref={viewportRef}
+        className="overflow-hidden py-1 -my-1 focus:outline-none"
+        tabIndex={0}
+        onWheel={handleWheel}
+        onDragStartCapture={(e) => e.preventDefault()}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return
-          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          if (event.key === 'ArrowRight') {
             event.preventDefault()
-            go(event.key === 'ArrowRight' ? 1 : -1)
+            goTo(activeIndex + 1)
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            goTo(activeIndex - 1)
           }
         }}
-        tabIndex={0}
-        aria-label="Swipe left or right to browse properties"
+        aria-label="Swipe or drag horizontally to browse featured properties"
       >
-        {properties.map((property, index) => (
-          <div
-            className="estate-carousel-slide"
-            key={property.id}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${total}`}
-          >
-            <PropertyCard3D
-              property={property}
-              uniform
-              imageLoading={shouldLoadCarouselImage(index, position, visible) ? 'eager' : 'lazy'}
-            />
-          </div>
-        ))}
+        <motion.div
+          className={`flex items-stretch select-none ${
+            canSlide ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
+          }`}
+          style={{ gap: `${GAP}px`, touchAction: 'pan-y' }}
+          drag={canSlide ? 'x' : false}
+          dragConstraints={{ left: minX, right: 0 }}
+          dragElastic={0.14}
+          dragMomentum={false}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onClickCapture={handleClickCapture}
+          animate={{ x: targetX }}
+          transition={slideTransition}
+        >
+          {properties.map((property, index) => {
+            const inPrimaryFocus =
+              viewportWidth >= 1024
+                ? index === activeIndex || index === activeIndex + 1
+                : index === activeIndex
+            return (
+              <motion.div
+                key={property.id}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${index + 1} of ${total}`}
+                style={{ width: `${slideWidth}px`, flex: `0 0 ${slideWidth}px` }}
+                animate={{
+                  scale: !canSlide || inPrimaryFocus ? 1 : 0.96,
+                  opacity: !canSlide || inPrimaryFocus ? 1 : 0.84,
+                }}
+                transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
+              >
+                <PropertyCard3D
+                  property={property}
+                  uniform
+                  imageLoading={shouldLoadCarouselImage(index, activeIndex + 1, visible) ? 'eager' : 'lazy'}
+                />
+              </motion.div>
+            )
+          })}
+        </motion.div>
       </div>
 
-      {/* Centered pill-dot indicators below cards (matching uploaded video) */}
-      {dotCount > 1 && (
-        <div className="flex items-center justify-center gap-1.5 mt-2.5" aria-label="Slide indicators">
-          {Array.from({ length: dotCount }, (_, idx) => {
-            const active = idx === activeDotIndex
+      {/* Dynamic pill-dot pagination matching the uploaded UI */}
+      {visibleDotCount > 1 && (
+        <div className="flex items-center justify-center gap-1.5 mt-3" aria-label="Slide indicators">
+          {Array.from({ length: visibleDotCount }, (_, i) => {
+            const stopIndex = windowStart + i
+            const active = stopIndex === activeIndex
+            const isOverflowEdge =
+              (i === 0 && windowStart > 0) ||
+              (i === visibleDotCount - 1 && windowStart + visibleDotCount < totalStops)
             return (
-              <button
-                key={idx}
+              <motion.button
+                key={stopIndex}
                 type="button"
-                onClick={() => scrollToDot(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => goTo(stopIndex)}
+                aria-label={`Go to slide ${stopIndex + 1}`}
                 aria-current={active ? 'true' : undefined}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  active ? 'w-5 bg-[#3b82f6]' : 'w-1.5 bg-[#20293a] hover:bg-[#64748b]'
-                }`}
+                animate={{
+                  width: active ? 24 : 7,
+                  scale: isOverflowEdge && !active ? 0.72 : 1,
+                  backgroundColor: active ? '#3b82f6' : '#20293a',
+                }}
+                whileHover={!active ? { backgroundColor: '#64748b' } : undefined}
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                className="h-1.5 rounded-full cursor-pointer"
               />
             )
           })}
