@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from './store/useAuthStore'
 import Navbar from './components/layout/Navbar'
@@ -32,8 +32,13 @@ import CookieConsent from './components/ui/CookieConsent'
 import AIChatbot from './components/ui/AIChatbot'
 import NotFound from './pages/NotFound'
 
+const Entry3DPortal = lazy(() => import('./components/3d/Entry3DPortal'))
+
 export default function App() {
   const fetchMe = useAuthStore((s) => s.fetchMe)
+  const [showIntro, setShowIntro] = useState(
+    () => typeof window !== 'undefined' && window.location.pathname === '/'
+  )
 
   // Rehydrate the user session on every page load so isAuthenticated
   // and the user object are always up-to-date from the server.
@@ -43,6 +48,11 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      {showIntro && (
+        <Suspense fallback={<div className="fixed inset-0 z-[2000] bg-[#05070b]" />}>
+          <Entry3DPortal onComplete={() => setShowIntro(false)} />
+        </Suspense>
+      )}
       <ScrollToTop />
       <Navbar />
       <Routes>
