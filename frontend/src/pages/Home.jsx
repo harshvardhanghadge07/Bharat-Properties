@@ -8,6 +8,7 @@ import CTABanner from '../components/sections/CTABanner'
 import PropertyCard3D from '../components/3d/PropertyCard3D'
 import Skeleton from '../components/ui/Skeleton'
 import { propertyApi, favoriteApi } from '../services/api'
+import useHomeProperties from '../hooks/useHomeProperties'
 import { useAuthStore } from '../store/useAuthStore'
 
 const collections = [
@@ -23,13 +24,19 @@ export default function Home() {
   const [selectedType, setSelectedType] = useState('')
   const [sortBy, setSortBy] = useState('createdAt')
 
-  const { data: allData, isLoading: loadingAll } = useQuery({
+  const isDefaultView = !selectedType && sortBy === 'createdAt'
+
+  // Share the default active-listings request with FeaturedProperties so Home only makes 1 initial API call
+  const sharedHome = useHomeProperties()
+
+  const filteredQuery = useQuery({
     queryKey: ['home-all-properties', selectedType, sortBy],
     queryFn: ({ signal }) =>
       propertyApi.getAll(
         { status: 'ACTIVE', type: selectedType || undefined, sort: sortBy, limit: 6 },
         { signal }
       ),
+    enabled: !isDefaultView,
   })
 
   const { data: savedProperties, isLoading: loadingSaved } = useQuery({
@@ -38,8 +45,14 @@ export default function Home() {
     enabled: isAuthenticated,
   })
 
-  const allList = allData?.properties || []
-  const totalCount = allData?.pagination?.total || allList.length
+  const loadingAll = isDefaultView ? sharedHome.isLoading : filteredQuery.isLoading
+  const sharedPage = sharedHome.data?.pages?.[0]
+  const allList = isDefaultView
+    ? (sharedPage?.properties || []).slice(0, 6)
+    : filteredQuery.data?.properties || []
+  const totalCount = isDefaultView
+    ? sharedPage?.pagination?.total || allList.length
+    : filteredQuery.data?.pagination?.total || allList.length
 
   return (
     <main className="estate-home">

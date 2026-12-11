@@ -1,18 +1,12 @@
 import { useCallback, useMemo } from 'react'
-import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Building2 } from 'lucide-react'
-import { propertyApi } from '../../services/api'
+import useHomeProperties from '../../hooks/useHomeProperties'
 import PropertyCarousel from './PropertyCarousel'
 import Skeleton from '../ui/Skeleton'
 
 export default function FeaturedProperties() {
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({
-    queryKey: ['properties', 'home'],
-    initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) => propertyApi.getAll({ status: 'ACTIVE', sort: 'createdAt', page: pageParam, limit: 12 }, { signal }),
-    getNextPageParam: (lastPage) => lastPage.pagination.page < lastPage.pagination.pages ? lastPage.pagination.page + 1 : undefined,
-  })
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useHomeProperties()
   const properties = useMemo(() => {
     const unique = new Map()
     for (const page of data?.pages || []) for (const property of page.properties || []) unique.set(property.id, property)

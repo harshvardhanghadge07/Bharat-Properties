@@ -4,35 +4,43 @@ import { useAuthStore } from './store/useAuthStore'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home'
-import Properties from './pages/Properties'
-import NearbyMap from './pages/NearbyMap'
-import PropertyDetail from './pages/PropertyDetail'
-import About from './pages/About'
-import Contact from './pages/Contact'
-import Support from './pages/Support'
-import Terms from './pages/Terms'
-import Privacy from './pages/Privacy'
-import Refund from './pages/Refund'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
-import VerifyEmail from './pages/VerifyEmail'
-import PostProperty from './pages/PostProperty'
-import MyListings from './pages/MyListings'
-import Favorites from './pages/Favorites'
-import Profile from './pages/Profile'
-import AdminDashboard from './pages/Admin/Dashboard'
-import AdminListings from './pages/Admin/ManageListings'
-import AdminInquiries from './pages/Admin/Inquiries'
-import AdminAnalytics from './pages/Admin/Analytics'
+import Entry3DPortal from './components/3d/Entry3DPortal'
 import ProtectedRoute from './components/ui/ProtectedRoute'
 import ScrollToTop from './components/ui/ScrollToTop'
 import CookieConsent from './components/ui/CookieConsent'
 import AIChatbot from './components/ui/AIChatbot'
-import NotFound from './pages/NotFound'
 
-const Entry3DPortal = lazy(() => import('./components/3d/Entry3DPortal'))
+const Properties = lazy(() => import('./pages/Properties'))
+const NearbyMap = lazy(() => import('./pages/NearbyMap'))
+const PropertyDetail = lazy(() => import('./pages/PropertyDetail'))
+const About = lazy(() => import('./pages/About'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Support = lazy(() => import('./pages/Support'))
+const Terms = lazy(() => import('./pages/Terms'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Refund = lazy(() => import('./pages/Refund'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'))
+const PostProperty = lazy(() => import('./pages/PostProperty'))
+const MyListings = lazy(() => import('./pages/MyListings'))
+const Favorites = lazy(() => import('./pages/Favorites'))
+const Profile = lazy(() => import('./pages/Profile'))
+const AdminDashboard = lazy(() => import('./pages/Admin/Dashboard'))
+const AdminListings = lazy(() => import('./pages/Admin/ManageListings'))
+const AdminInquiries = lazy(() => import('./pages/Admin/Inquiries'))
+const AdminAnalytics = lazy(() => import('./pages/Admin/Analytics'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen pt-24 pb-20 bg-[#05070b] flex items-center justify-center">
+      <div className="w-8 h-8 rounded-full border-2 border-[#20293a] border-t-[#3b82f6] animate-spin" />
+    </div>
+  )
+}
 
 export default function App() {
   const fetchMe = useAuthStore((s) => s.fetchMe)
@@ -48,44 +56,42 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      {showIntro && (
-        <Suspense fallback={<div className="fixed inset-0 z-[2000] bg-[#05070b]" />}>
-          <Entry3DPortal onComplete={() => setShowIntro(false)} />
-        </Suspense>
-      )}
+      {showIntro && <Entry3DPortal onComplete={() => setShowIntro(false)} />}
       <ScrollToTop />
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/properties" element={<Properties />} />
-        <Route path="/map" element={<NearbyMap />} />
-        <Route path="/properties/:id" element={<PropertyDetail />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/support" element={<Support />} />
-        <Route path="/help" element={<Support />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/refund" element={<Refund />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
-        <Route path="/verify-email/:token" element={<VerifyEmail />} />
-        <Route path="/pricing" element={<Navigate to="/post-property" replace />} />
-        <Route path="/post-property" element={<PostProperty />} />
-        <Route path="/edit-property/:id" element={<PostProperty />} />
-        <Route path="/my-listings" element={<MyListings />} />
-        <Route path="/favorites" element={<Favorites />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />
-        <Route path="/admin/listings" element={<ProtectedRoute adminOnly><AdminListings /></ProtectedRoute>} />
-        <Route path="/admin/inquiries" element={<ProtectedRoute adminOnly><AdminInquiries /></ProtectedRoute>} />
-        <Route path="/admin/analytics" element={<ProtectedRoute adminOnly><AdminAnalytics /></ProtectedRoute>} />
-        <Route path="/admin/subscriptions" element={<Navigate to="/admin" replace />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/properties" element={<Properties />} />
+          <Route path="/map" element={<NearbyMap />} />
+          <Route path="/properties/:id" element={<PropertyDetail />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/help" element={<Support />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/refund" element={<Refund />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/verify-email/:token" element={<VerifyEmail />} />
+          <Route path="/pricing" element={<Navigate to="/post-property" replace />} />
+          <Route path="/post-property" element={<PostProperty />} />
+          <Route path="/edit-property/:id" element={<PostProperty />} />
+          <Route path="/my-listings" element={<MyListings />} />
+          <Route path="/favorites" element={<Favorites />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin/listings" element={<ProtectedRoute adminOnly><AdminListings /></ProtectedRoute>} />
+          <Route path="/admin/inquiries" element={<ProtectedRoute adminOnly><AdminInquiries /></ProtectedRoute>} />
+          <Route path="/admin/analytics" element={<ProtectedRoute adminOnly><AdminAnalytics /></ProtectedRoute>} />
+          <Route path="/admin/subscriptions" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
       <Footer />
       <CookieConsent />
       <AIChatbot />

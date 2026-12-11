@@ -39,6 +39,8 @@ const propertySchema = new mongoose.Schema({
 }, { timestamps: true })
 
 propertySchema.index({ title: 'text', location: 'text', city: 'text', state: 'text', description: 'text' })
+propertySchema.index({ status: 1, createdAt: -1 })
+propertySchema.index({ status: 1, price: 1 })
 propertySchema.index({ city: 1, state: 1, type: 1, status: 1, price: 1 })
 propertySchema.index({ owner: 1 })
 

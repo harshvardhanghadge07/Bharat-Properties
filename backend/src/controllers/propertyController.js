@@ -83,20 +83,28 @@ export const getProperties = async (req, res, next) => {
       sort === 'price_desc' ? { price: -1 } :
                               { createdAt: -1 }
 
-    const skip  = (parseInt(page) - 1) * parseInt(limit)
-    const total = await Property.countDocuments(filter)
-    const properties = await Property.find(filter)
-      .sort(sortObj).skip(skip).limit(parseInt(limit))
-      .populate('owner', 'name phone emailVerified phoneVerified')
-      .lean()
+    const pageNum = Math.max(1, parseInt(page, 10) || 1)
+    const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 12))
+    const skip = (pageNum - 1) * limitNum
 
+    const [total, properties] = await Promise.all([
+      Property.countDocuments(filter),
+      Property.find(filter)
+        .sort(sortObj)
+        .skip(skip)
+        .limit(limitNum)
+        .populate('owner', 'name phone emailVerified phoneVerified')
+        .lean(),
+    ])
+
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
     res.json({
       properties,
       pagination: {
         total,
-        page:  parseInt(page),
-        limit: parseInt(limit),
-        pages: Math.ceil(total / parseInt(limit)),
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(total / limitNum),
       },
     })
   } catch (err) { next(err) }
