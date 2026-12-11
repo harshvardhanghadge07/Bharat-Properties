@@ -282,13 +282,38 @@
 }
 .estate-property-image {
   width: 100%;
-  height: auto;
-  max-height: none;
+  height: 225px;
   position: relative;
-  background: var(--estate-surface-raised);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #080c15;
 }
-.estate-property-image > a { display: block; height: auto; }
-.estate-property-image img { width: 100%; height: auto; display: block; }
+.estate-property-image > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.estate-property-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.36);
+  transform: scale(1.15);
+  pointer-events: none;
+}
+.estate-property-photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
 
 .estate-property-badges {
   position: absolute;
@@ -357,7 +382,7 @@
 }
 .estate-property-title {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   margin-top: 8px;
@@ -365,18 +390,24 @@
 .estate-property-title h3 {
   font-size: 16px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
+  min-height: calc(1.35em * 2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   letter-spacing: -0.01em;
   color: var(--estate-ink);
 }
-.estate-property-title svg { flex-shrink: 0; color: var(--estate-muted); transition: color 0.15s; }
+.estate-property-title svg { flex-shrink: 0; margin-top: 3px; color: var(--estate-muted); transition: color 0.15s; }
 .estate-property-card:hover .estate-property-title svg { color: var(--estate-accent-hover); }
 
 .estate-property-price {
   font-size: 19px;
   font-weight: 800;
   color: #60a5fa;
-  margin-top: 10px;
+  margin-top: 8px;
   font-variant-numeric: tabular-nums;
 }
 .estate-property-specs {
@@ -386,7 +417,6 @@
   border-top: 1px solid var(--estate-line);
   margin-top: auto;
   padding-top: 12px;
-  margin-top: 12px;
   font-size: 11px;
   font-weight: 600;
   color: var(--estate-ink-2);
@@ -420,21 +450,18 @@
   padding: 2px 0 8px;
 }
 .estate-carousel-rail::-webkit-scrollbar { display: none; }
-.estate-carousel-slide { flex: 0 0 calc((100% - 32px) / 3); min-width: 0; height: 410px; scroll-snap-align: start; }
-.estate-property-card--uniform { height: 410px; display: flex; flex-direction: column; }
-.estate-property-card--uniform .estate-property-image { height: 210px; flex-shrink: 0; overflow: hidden; }
-.estate-property-card--uniform .estate-property-image > a,
-.estate-property-card--uniform .estate-property-image img { height: 100%; }
-.estate-property-card--uniform .estate-property-image img { object-fit: cover; }
+.estate-carousel-slide { flex: 0 0 calc((100% - 32px) / 3); min-width: 0; height: 416px; scroll-snap-align: start; }
+.estate-property-card--uniform { height: 416px; display: flex; flex-direction: column; }
+.estate-property-card--uniform .estate-property-image { height: 225px; flex-shrink: 0; overflow: hidden; }
 .estate-property-card--uniform .estate-property-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.estate-property-card--uniform .estate-property-title h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .estate-property-card--uniform .estate-property-status { flex-shrink: 0; }
 .estate-property-card--uniform .estate-property-specs { margin-top: auto; }
 @media (max-width: 900px) { .estate-carousel-slide { flex-basis: calc((100% - 16px) / 2); } }
 @media (max-width: 600px) {
-  .estate-carousel-slide { flex-basis: 88%; height: 390px; }
-  .estate-property-card--uniform { height: 390px; }
-  .estate-property-card--uniform .estate-property-image { height: 190px; }
+  .estate-property-image { height: 200px; }
+  .estate-carousel-slide { flex-basis: 88%; height: 392px; }
+  .estate-property-card--uniform { height: 392px; }
+  .estate-property-card--uniform .estate-property-image { height: 200px; }
 }
 
 /* Footer */

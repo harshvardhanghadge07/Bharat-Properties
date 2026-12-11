@@ -4,6 +4,7 @@ import { BedDouble, Bath, Maximize2, MapPin, Heart, ArrowUpRight, BadgeCheck } f
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/useAuthStore'
 import PropertyImage from '../ui/PropertyImage'
+import { propertyImageUrl } from '../../utils/propertyImages'
 import { getPropertyConfig } from '../../utils/propertyFields'
 
 export default function PropertyCard3D({ property, uniform = false, imageLoading = 'lazy' }) {
@@ -28,10 +29,21 @@ export default function PropertyCard3D({ property, uniform = false, imageLoading
     <article className={`estate-property-card${uniform ? ' estate-property-card--uniform' : ''}`}>
       <div className="estate-property-image">
         <Link to={`/properties/${property.id}`} aria-label={`View ${property.title}`}>
+          {/* Soft ambient fill so portrait/square uploads blend cleanly inside the uniform frame */}
+          <img
+            src={propertyImageUrl(img, 640)}
+            alt=""
+            aria-hidden="true"
+            loading={imageLoading}
+            onError={(e) => { e.currentTarget.style.display = 'none' }}
+            className="estate-property-backdrop"
+          />
           <PropertyImage
             src={img}
             alt={property.title}
             loading={imageLoading}
+            placeholderHeight={0}
+            className="estate-property-photo"
             sizes={uniform ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw' : undefined}
           />
         </Link>
