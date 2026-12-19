@@ -4,6 +4,9 @@ import Inquiry from '../models/Inquiry.js'
 import { prepareListing, typeFilter } from '../utils/listingValidation.js'
 const PHOTO_LIMIT = 5
 const SALE_STATUSES = ['ACTIVE', 'SOLD']
+const LIST_CACHE_TTL_MS = 30 * 1000
+const listCache = new Map()
+const clearListCache = () => listCache.clear()
 
 const validateListing = (body) => {
   if ('status' in body && !SALE_STATUSES.includes(body.status)) {
@@ -44,6 +47,13 @@ const pickEditableFields = (body, user) => {
 
 export const getProperties = async (req, res, next) => {
   try {
+    const cacheKey = req.originalUrl
+    const cached = listCache.get(cacheKey)
+    if (cached && Date.now() - cached.time < LIST_CACHE_TTL_MS) {
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
+      return res.json(cached.payload)
+    }
+
     const {
       search, city, state, type, status, minPrice, maxPrice,
       featured, bedrooms, page = 1, limit = 12, sort = 'createdAt',
@@ -97,8 +107,7 @@ export const getProperties = async (req, res, next) => {
         .lean(),
     ])
 
-    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
-    res.json({
+    const payload = {
       properties,
       pagination: {
         total,
@@ -106,7 +115,12 @@ export const getProperties = async (req, res, next) => {
         limit: limitNum,
         pages: Math.ceil(total / limitNum),
       },
-    })
+    }
+    if (listCache.size > 100) listCache.clear()
+    listCache.set(cacheKey, { time: Date.now(), payload })
+
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
+    res.json(payload)
   } catch (err) { next(err) }
 }
 
@@ -192,6 +206,7 @@ export const createProperty = async (req, res, next) => {
     }
 
     const property = await Property.create({ ...prepareListing(pickEditableFields(req.body, req.user)), owner: req.user._id })
+    clearListCache()
 
     res.status(201).json(property)
   } catch (err) { next(err) }
@@ -225,6 +240,7 @@ export const updateProperty = async (req, res, next) => {
 
     Object.assign(property, prepareListing(pickEditableFields(req.body, req.user), property))
     await property.save()
+    clearListCache()
     res.json(property)
   } catch (err) { next(err) }
 }
@@ -242,6 +258,7 @@ export const deleteProperty = async (req, res, next) => {
     }
 
     await property.deleteOne()
+    clearListCache()
 
     res.json({ message: 'Property deleted successfully' })
   } catch (err) { next(err) }

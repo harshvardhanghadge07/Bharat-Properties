@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { LocateFixed, MapPin, Check, AlertCircle, Sparkles } from 'lucide-react'
 import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet'
 
 // Custom branded SVG pin for Bharat Properties

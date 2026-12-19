@@ -1,22 +1,7 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Compass, Home, MapPin, ShieldCheck } from 'lucide-react'
-
-const VillaCanvas3D = lazy(() => import('./VillaCanvas3D'))
-
-class CanvasErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = { hasError: false }
-  }
-  static getDerivedStateFromError() {
-    return { hasError: true }
-  }
-  render() {
-    if (this.state.hasError) return null
-    return this.props.children
-  }
-}
+import VillaCanvas3D from './VillaCanvas3D'
 
 export default function Entry3DPortal({ onComplete }) {
   const [entering, setEntering] = useState(false)
@@ -31,13 +16,13 @@ export default function Entry3DPortal({ onComplete }) {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (instant || reducedMotion) {
       setFadingOut(true)
-      setTimeout(() => onComplete(), 160)
+      setTimeout(() => onComplete(), 150)
       return
     }
 
     setEntering(true)
-    setTimeout(() => setFadingOut(true), 380)
-    setTimeout(() => onComplete(), 700)
+    setTimeout(() => setFadingOut(true), 360)
+    setTimeout(() => onComplete(), 660)
   }
 
   useEffect(() => {
@@ -84,26 +69,22 @@ export default function Entry3DPortal({ onComplete }) {
       aria-label="Bharat Properties Welcome"
       initial={{ opacity: 1 }}
       animate={{ opacity: fadingOut ? 0 : 1 }}
-      transition={{ duration: 0.32, ease: 'easeOut' }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       className="fixed inset-0 z-[2000] bg-[#05070b] overflow-hidden select-none flex flex-col justify-between"
     >
-      {/* Ambient gradient backdrop (visible immediately at 0ms) + async 3D Villa Canvas */}
+      {/* Instant GPU-accelerated CSS 3D Villa backdrop (0 kB WebGL / zero download lag) */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.18), transparent 60%)',
+            'radial-gradient(circle at 50% 34%, rgba(59,130,246,0.22), transparent 58%)',
         }}
       >
-        <CanvasErrorBoundary>
-          <Suspense fallback={null}>
-            <VillaCanvas3D entering={entering} />
-          </Suspense>
-        </CanvasErrorBoundary>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#05070b] via-[#05070b]/35 to-[#05070b]/60" />
+        <VillaCanvas3D entering={entering} />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#05070b] via-[#05070b]/25 to-[#05070b]/55" />
       </div>
 
       {/* Top Brand & Skip Header */}
@@ -126,12 +107,12 @@ export default function Entry3DPortal({ onComplete }) {
         </button>
       </header>
 
-      {/* Bottom Property Entrance Content (renders instantaneously, no Suspense wait) */}
+      {/* Bottom Property Entrance Content */}
       <div className="relative z-10 max-w-4xl w-full mx-auto px-5 pb-10 sm:pb-12 text-center flex flex-col items-center">
         <motion.h1
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: entering ? 0 : 1, y: entering ? -14 : 0 }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: 0.35 }}
           className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.06] text-[#f4f7fc]"
         >
           Find Your Next
@@ -142,9 +123,9 @@ export default function Entry3DPortal({ onComplete }) {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: entering ? 0 : 1, y: entering ? -10 : 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
+          transition={{ duration: 0.35 }}
           className="mt-3.5 max-w-xl text-sm sm:text-base text-[#cbd5e1] leading-relaxed"
         >
           Apartments, luxury villas, plots & commercial properties — verified and direct from owners.
@@ -152,9 +133,9 @@ export default function Entry3DPortal({ onComplete }) {
 
         {/* Primary Property Entry CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: entering ? 0 : 1, scale: entering ? 1.05 : 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.14 }}
+          initial={{ opacity: 1, scale: 1 }}
+          animate={{ opacity: entering ? 0 : 1, scale: entering ? 1.05 : 1 }}
+          transition={{ duration: 0.35 }}
           className="mt-6 flex flex-col items-center gap-4"
         >
           <button
@@ -171,7 +152,6 @@ export default function Entry3DPortal({ onComplete }) {
             />
           </button>
 
-          {/* Property Highlights */}
           <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-[#94a3b8]">
             <span className="inline-flex items-center gap-1.5 bg-[#0e131d]/80 border border-[#20293a] rounded-full px-3 py-1">
               <ShieldCheck size={12} className="text-[#60a5fa]" /> Verified Owners

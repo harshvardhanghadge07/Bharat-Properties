@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { formatPrice } from '../../utils/helpers'
 import { Disc, Pentagon, RotateCcw, MapPin, Locate, Search, X, Loader2, Layers, Globe, Box } from 'lucide-react'
 import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 
 // Ensure L is globally available for leaflet-draw
 if (typeof window !== 'undefined') {
