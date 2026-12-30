@@ -13,6 +13,7 @@ import {
 import { propertyApi, inquiryApi } from '../../services/api'
 import Skeleton from '../../components/ui/Skeleton'
 import AdminNav from '../../components/ui/AdminNav'
+import AdminMfaCard from '../../components/ui/AdminMfaCard'
 
 export default function AdminDashboard() {
   const { data: stats, isLoading: statsLoading } = useQuery({
@@ -174,6 +175,8 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
+
+        <AdminMfaCard />
       </div>
     </div>
   )

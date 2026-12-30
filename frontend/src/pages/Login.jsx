@@ -49,7 +49,8 @@ export default function Login() {
 
 // ───────────────── Email Login Flow ─────────────────
 function EmailLoginForm({ redirect }) {
-  const [form, setForm]     = useState({ email: '', password: '' })
+  const [form, setForm]     = useState({ email: '', password: '', mfaCode: '' })
+  const [mfaRequired, setMfaRequired] = useState(false)
   const [showPw, setShowPw] = useState(false)
   const [error, setError]   = useState('')
   const [loading, setLoading] = useState(false)
@@ -61,10 +62,17 @@ function EmailLoginForm({ redirect }) {
     setError('')
     setLoading(true)
     try {
-      const user = await login(form)
+      const payload = { email: form.email, password: form.password }
+      if (mfaRequired && form.mfaCode.trim()) payload.mfaCode = form.mfaCode.trim()
+      const user = await login(payload)
       navigate(user.role === 'ADMIN' ? '/admin' : redirect)
     } catch (err) {
-      setError(err.error || 'Login failed. Please try again.')
+      if (err?.code === 'MFA_REQUIRED') {
+        setMfaRequired(true)
+        setError('Enter the 6-digit code from your authenticator app.')
+      } else {
+        setError(err.error || 'Login failed. Please try again.')
+      }
     } finally {
       setLoading(false)
     }
@@ -95,8 +103,29 @@ function EmailLoginForm({ redirect }) {
           </button>
         </div>
       </div>
+      {mfaRequired && (
+        <div>
+          <label htmlFor="login-mfa-code" className="block text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">
+            2FA Authenticator Code
+          </label>
+          <input
+            id="login-mfa-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
+            required
+            autoFocus
+            value={form.mfaCode}
+            onChange={(e) => setForm({ ...form, mfaCode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
+            className="input-field font-mono tracking-[0.25em] text-center"
+            placeholder="123456"
+          />
+        </div>
+      )}
       <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-3 text-base">
-        {loading ? 'Signing in…' : 'Sign In'}
+        {loading ? 'Signing in…' : mfaRequired ? 'Verify & Sign In' : 'Sign In'}
       </button>
     </form>
   )

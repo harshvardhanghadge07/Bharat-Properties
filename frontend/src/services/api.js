@@ -68,6 +68,9 @@ export const authApi = {
   resetPassword:  (d) => api.post('/auth/reset-password', d), // { token, password }
   verifyEmail:    (token) => api.post('/auth/verify-email', { token }),
   resendVerification: (email) => api.post('/auth/resend-verification', email ? { email } : {}),
+  setupAdminMfa:  ()     => api.post('/auth/admin/mfa/setup'),
+  enableAdminMfa: (code) => api.post('/auth/admin/mfa/enable', { code }),
+  disableAdminMfa:(code) => api.post('/auth/admin/mfa/disable', { code }),
 }
 
 export const inquiryApi = {

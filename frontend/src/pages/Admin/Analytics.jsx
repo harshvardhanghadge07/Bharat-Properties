@@ -1,6 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Building2, Users, MessageSquare, MailWarning, TrendingUp } from 'lucide-react'
+import {
+  Building2,
+  Users,
+  MessageSquare,
+  MailWarning,
+  TrendingUp,
+  Eye,
+  Search,
+  PhoneCall,
+  UserPlus,
+  Percent,
+  Activity,
+} from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, LineChart, Line, Legend,
@@ -37,12 +49,24 @@ export default function AdminAnalytics() {
   }
 
   const t = data?.totals || {}
+  const e = data?.engagement30d || {}
 
   const cards = [
     { icon: Building2,    label: 'Total Properties', value: t.properties || 0, color: 'bg-sky-500/15 text-sky-400 border border-sky-500/30' },
     { icon: TrendingUp,   label: 'Active Listings',  value: t.active || 0,     color: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
     { icon: Users,        label: 'Registered Users', value: t.users || 0,      color: 'bg-purple-500/15 text-purple-400 border border-purple-500/30' },
     { icon: MessageSquare,label: 'Total Inquiries',  value: t.inquiries || 0,  color: 'bg-[#3b82f6]/15 text-[#3b82f6] border border-[#3b82f6]/30' },
+  ]
+
+  const engagementCards = [
+    { icon: Users,        label: 'Unique Visitors',      value: (e.uniqueVisitors || 0).toLocaleString('en-IN'), color: 'text-sky-400' },
+    { icon: Activity,     label: 'Page Views',           value: (e.pageViews || 0).toLocaleString('en-IN'),      color: 'text-[#60a5fa]' },
+    { icon: Eye,          label: 'Property Views',       value: (e.propertyViews || 0).toLocaleString('en-IN'),  color: 'text-indigo-400' },
+    { icon: Search,       label: 'Searches',             value: (e.searches || 0).toLocaleString('en-IN'),       color: 'text-purple-400' },
+    { icon: PhoneCall,    label: 'WhatsApp Clicks',      value: (e.whatsappClicks || 0).toLocaleString('en-IN'), color: 'text-emerald-400' },
+    { icon: MessageSquare,label: 'Tracked Inquiries',    value: (e.inquiries || 0).toLocaleString('en-IN'),      color: 'text-[#3b82f6]' },
+    { icon: UserPlus,     label: 'Registrations',        value: (e.registrations || 0).toLocaleString('en-IN'),  color: 'text-amber-400' },
+    { icon: Percent,      label: 'Lead Conversion Rate', value: `${e.leadConversionRate ?? 0}%`,                 color: 'text-emerald-400' },
   ]
 
   const tooltipStyle = { backgroundColor: '#0e131d', borderColor: '#20293a', color: '#f4f7fc', borderRadius: '8px' }
@@ -77,6 +101,35 @@ export default function AdminAnalytics() {
             <MailWarning size={16} /> You have <b>{t.unreadInquiries}</b> unread {t.unreadInquiries === 1 ? 'inquiry' : 'inquiries'}.
           </div>
         )}
+
+        {/* Consent-gated 30-day engagement metrics */}
+        <section className="mb-8" aria-labelledby="engagement-heading">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+            <h2 id="engagement-heading" className="text-base font-bold text-[#f4f7fc]">
+              Engagement & Conversions (Last 30 Days)
+            </h2>
+            <p className="text-[11px] text-[#64748b]">
+              Tracked only from visitors who accept cookies
+            </p>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {engagementCards.map(({ icon: Icon, label, value, color }, i) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.04 }}
+                className="bg-[#0e131d] border border-[#20293a] rounded-2xl p-4"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-semibold text-[#94a3b8]">{label}</span>
+                  <Icon size={15} className={color} />
+                </div>
+                <p className="text-xl sm:text-2xl font-extrabold text-[#f4f7fc] tabular-nums">{value}</p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* Listings by city */}

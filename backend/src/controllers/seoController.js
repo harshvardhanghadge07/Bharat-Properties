@@ -144,17 +144,19 @@ export const prerenderProperty = async (req, res, next) => {
     }
 
     res.set('Content-Type', 'text/html')
-    res.send(renderShell({ title, description, image: property.images?.[0], url, jsonLd }))
+    res.send(renderShell({ title, description, image: property.images?.[0] || `${base}/og-image.jpg`, url, jsonLd }))
   } catch (err) { next(err) }
 }
 
 export const prerenderGeneric = (req, res) => {
+  const base = clientUrl()
   const path = req.originalUrl.replace(/^\/prerender/, '') || '/'
-  const url = `${clientUrl()}${path}`
+  const url = `${base}${path}`
   res.set('Content-Type', 'text/html')
   res.send(renderShell({
     title: `${SITE_NAME} — Buy & Sell Property in India`,
     description: 'Find verified apartments, villas, plots and commercial properties for sale across major Indian cities.',
+    image: `${base}/og-image.jpg`,
     url,
   }))
 }
