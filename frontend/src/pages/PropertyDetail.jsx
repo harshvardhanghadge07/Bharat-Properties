@@ -1,8 +1,8 @@
 import { normalizeWhatsApp, getPropertyConfig, DETAIL_FIELDS } from '../utils/propertyFields'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { MapPin, BedDouble, Bath, Maximize2, Phone, Mail, Share2, Heart, ChevronLeft, ChevronRight, CheckCircle2, MessageCircle, X } from 'lucide-react'
 import { propertyApi, inquiryApi } from '../services/api'
 import { formatPrice, formatArea, TYPE_COLORS, STATUS_COLORS, TYPE_LABELS } from '../utils/helpers'
@@ -23,9 +23,8 @@ export default function PropertyDetail() {
   const [isViewerOpen, setIsViewerOpen] = useState(false)
   const [submitted, setSubmitted] = useState(null)
   const [form, setForm]         = useState({ name: '', email: '', phone: '', message: 'I am interested in this property. Please contact me.' })
-
-  const { scrollY } = useScroll()
-  const imgY = useTransform(scrollY, [0, 500], ['0%', '15%'])
+  const galleryDragRef = useRef(false)
+  const viewerDragRef = useRef(false)
 
   const { data: property, isLoading, isError, refetch } = useQuery({
     queryKey: ['property', id],
@@ -103,6 +102,31 @@ export default function PropertyDetail() {
 
   const images = property.images?.length ? property.images : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800']
 
+  const goToImage = (nextIdx) => {
+    if (!images.length) return
+    setImgIdx((nextIdx + images.length) % images.length)
+  }
+
+  const handleGalleryDragEnd = (_event, info) => {
+    setTimeout(() => { galleryDragRef.current = false }, 50)
+    if (images.length <= 1) return
+    if (info.offset.x < -55 || info.velocity.x < -300) {
+      goToImage(imgIdx + 1)
+    } else if (info.offset.x > 55 || info.velocity.x > 300) {
+      goToImage(imgIdx - 1)
+    }
+  }
+
+  const handleViewerDragEnd = (_event, info) => {
+    setTimeout(() => { viewerDragRef.current = false }, 50)
+    if (images.length <= 1) return
+    if (info.offset.x < -55 || info.velocity.x < -300) {
+      goToImage(imgIdx + 1)
+    } else if (info.offset.x > 55 || info.velocity.x > 300) {
+      goToImage(imgIdx - 1)
+    }
+  }
+
   const ownerPhone = normalizeWhatsApp(property.owner?.phone || '')
   const whatsappNumber = normalizeWhatsApp(property.whatsappNumber || '')
   const propertyConfig = getPropertyConfig(property.type)
@@ -136,35 +160,81 @@ export default function PropertyDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left: Gallery + Details */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Gallery */}
-            <div className="bg-[#0e131d] border border-[#20293a] rounded-2xl overflow-hidden">
-              <div className="relative w-full bg-[#161d2b]">
-                <PropertyImage
-                  src={images[imgIdx]} 
-                  alt={property.title} 
-                  width={1280}
-                  widths={[640, 960, 1280, 1920]}
-                  sizes="(max-width: 1024px) 100vw, 850px"
-                  loading="eager"
-                  fetchPriority="high"
-                  className="w-full h-auto block cursor-pointer" 
-                  onClick={() => setIsViewerOpen(true)}
-                />
-                {/* Controls */}
+            {/* Gallery — Swipeable Framer Motion slider (matching Home carousel) */}
+            <div className="bg-[#0e131d] border border-[#20293a] rounded-2xl overflow-hidden group">
+              <div
+                className="relative w-full bg-[#080c15] overflow-hidden select-none"
+                onDragStartCapture={(e) => e.preventDefault()}
+              >
+                <motion.div
+                  className={`flex ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                  style={{
+                    width: `${images.length * 100}%`,
+                    touchAction: 'pan-y',
+                  }}
+                  animate={{ x: `-${(imgIdx * 100) / images.length}%` }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
+                  drag={images.length > 1 ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.18}
+                  dragMomentum={false}
+                  onDragStart={() => { galleryDragRef.current = true }}
+                  onDragEnd={handleGalleryDragEnd}
+                >
+                  {images.map((src, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-center bg-[#080c15] shrink-0"
+                      style={{ width: `${100 / images.length}%` }}
+                    >
+                      <PropertyImage
+                        src={src}
+                        alt={`${property.title} - photo ${i + 1}`}
+                        width={1280}
+                        widths={[640, 960, 1280, 1920]}
+                        sizes="(max-width: 1024px) 100vw, 850px"
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={i === 0 ? 'high' : undefined}
+                        placeholderHeight={260}
+                        className="w-full max-h-[520px] h-auto object-contain block cursor-pointer"
+                        onClick={() => {
+                          if (!galleryDragRef.current) setIsViewerOpen(true)
+                        }}
+                      />
+                    </div>
+                  ))}
+                </motion.div>
+
+                {/* Desktop hover arrows + animated pill-dot indicators */}
                 {images.length > 1 && (
                   <>
-                    <button onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#05070b]/80 border border-white/15 text-[#f4f7fc] rounded-full flex items-center justify-center backdrop-blur-md hover:bg-[#161d2b] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => goToImage(imgIdx - 1)}
+                      aria-label="Previous photo"
+                      className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#05070b]/80 border border-white/15 text-[#f4f7fc] rounded-full items-center justify-center backdrop-blur-md hover:bg-[#161d2b] transition-all"
+                    >
                       <ChevronLeft size={18} />
                     </button>
-                    <button onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#05070b]/80 border border-white/15 text-[#f4f7fc] rounded-full flex items-center justify-center backdrop-blur-md hover:bg-[#161d2b] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => goToImage(imgIdx + 1)}
+                      aria-label="Next photo"
+                      className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#05070b]/80 border border-white/15 text-[#f4f7fc] rounded-full items-center justify-center backdrop-blur-md hover:bg-[#161d2b] transition-all"
+                    >
                       <ChevronRight size={18} />
                     </button>
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#05070b]/55 backdrop-blur-md px-2.5 py-1.5 rounded-full">
                       {images.map((_, i) => (
-                        <button key={i} onClick={() => setImgIdx(i)}
-                          className={`w-2 h-2 rounded-full transition-colors ${i === imgIdx ? 'bg-[#3b82f6]' : 'bg-white/40'}`} />
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setImgIdx(i)}
+                          aria-label={`Go to photo ${i + 1}`}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            i === imgIdx ? 'w-5 bg-[#3b82f6]' : 'w-1.5 bg-white/45 hover:bg-white/75'
+                          }`}
+                        />
                       ))}
                     </div>
                   </>
@@ -355,48 +425,87 @@ export default function PropertyDetail() {
         <SimilarProperties property={property} />
       </div>
 
-      {/* Full-screen Image Viewer */}
+      {/* Full-screen Swipeable Image Viewer */}
       {isViewerOpen && (
-        <div 
-          className="fixed inset-0 z-[100] bg-black/95 overflow-y-auto"
+        <div
+          className="fixed inset-0 z-[100] bg-black/95 overflow-hidden flex items-center justify-center select-none"
+          onDragStartCapture={(e) => e.preventDefault()}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsViewerOpen(false)
+            if (e.target === e.currentTarget && !viewerDragRef.current) setIsViewerOpen(false)
           }}
         >
-          <button 
+          <button
+            type="button"
             onClick={() => setIsViewerOpen(false)}
-            className="fixed top-4 right-4 text-white/70 hover:text-white transition-colors z-10"
+            aria-label="Close fullscreen viewer"
+            className="fixed top-4 right-4 text-white/75 hover:text-white transition-colors z-20 p-2 rounded-full bg-white/10"
           >
-            <X size={32} />
+            <X size={26} />
           </button>
-          
-          <div className="relative w-full flex flex-col items-center justify-start py-12 px-4 min-h-full" onClick={(e) => {
-            if (e.target === e.currentTarget) setIsViewerOpen(false)
-          }}>
-            <img 
-              src={images[imgIdx]} 
-              alt={property.title} 
-              className="w-full h-auto block"
-              style={{ maxWidth: '900px' }}
-            />
-            
-            {images.length > 1 && (
-              <>
-                <button 
-                  onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-                  className="fixed left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
-                >
-                  <ChevronLeft size={24} />
-                </button>
-                <button 
-                  onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-                  className="fixed right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
-                >
-                  <ChevronRight size={24} />
-                </button>
-              </>
-            )}
-          </div>
+
+          <motion.div
+            className={`w-full flex items-center ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            style={{ width: `${images.length * 100}%`, touchAction: 'pan-y' }}
+            animate={{ x: `-${(imgIdx * 100) / images.length}%` }}
+            transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
+            drag={images.length > 1 ? 'x' : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            dragMomentum={false}
+            onDragStart={() => { viewerDragRef.current = true }}
+            onDragEnd={handleViewerDragEnd}
+          >
+            {images.map((src, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-center px-4 py-12 shrink-0"
+                style={{ width: `${100 / images.length}%` }}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget && !viewerDragRef.current) setIsViewerOpen(false)
+                }}
+              >
+                <img
+                  src={src}
+                  alt={`${property.title} - photo ${i + 1}`}
+                  className="max-h-[85vh] w-auto max-w-full object-contain rounded-lg"
+                />
+              </div>
+            ))}
+          </motion.div>
+
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => goToImage(imgIdx - 1)}
+                aria-label="Previous photo"
+                className="hidden md:flex fixed left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full items-center justify-center text-white transition-colors z-20"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                type="button"
+                onClick={() => goToImage(imgIdx + 1)}
+                aria-label="Next photo"
+                className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full items-center justify-center text-white transition-colors z-20"
+              >
+                <ChevronRight size={24} />
+              </button>
+              <div className="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setImgIdx(i)}
+                    aria-label={`Go to photo ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      i === imgIdx ? 'w-5 bg-[#3b82f6]' : 'w-1.5 bg-white/45'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
