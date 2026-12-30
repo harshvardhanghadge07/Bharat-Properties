@@ -5,6 +5,8 @@ import helmet from 'helmet'
 import rateLimit from 'express-rate-limit'
 import connectDB from './lib/db.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import { stripNoSqlOperators } from './utils/sanitize.js'
+import { logSecurityEvent } from './utils/securityLogger.js'
 import propertiesRouter from './routes/properties.js'
 import authRouter from './routes/auth.js'
 import inquiriesRouter from './routes/inquiries.js'
@@ -32,32 +34,44 @@ app.set('trust proxy', 1)
 // in via copy-paste into Render's env var dashboard — an untrimmed value
 // causes Node to throw "Invalid character in header content" when it
 // tries to write the Access-Control-Allow-Origin header.
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map(o => o.trim())
-  .filter(Boolean)
+const defaultProdOrigins = [
+  'https://www.bharat-realestate.com',
+  'https://bharat-realestate.com',
+]
+const allowedOrigins = Array.from(
+  new Set([
+    ...(process.env.CLIENT_URL || 'http://localhost:5173')
+      .split(',')
+      .map((o) => o.trim().replace(/\/$/, ''))
+      .filter(Boolean),
+    ...defaultProdOrigins,
+  ])
+)
+
+// Restrict Vercel preview origins to this project's deployment prefix instead of all *.vercel.app
+const PROJECT_PREVIEW_REGEX = /^https:\/\/bharat-properties(-[a-z0-9-]+)?\.vercel\.app$/i
 
 console.log('✅ CORS allowed origins:', allowedOrigins)
 
-app.use(helmet())
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}))
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (server-to-server, curl, mobile apps, health checks)
     if (!origin) return callback(null, true)
-
-    // Allow explicitly configured origins or any Vercel deployment/preview (*.vercel.app)
-    if (allowedOrigins.includes(origin) || /^https:\/\/.*\.vercel\.app$/.test(origin)) {
+    const normalized = origin.replace(/\/$/, '')
+    if (allowedOrigins.includes(normalized) || PROJECT_PREVIEW_REGEX.test(normalized)) {
       return callback(null, true)
     }
-
-    console.warn(`🚫 CORS blocked request from origin: ${origin}`)
+    logSecurityEvent('CORS_BLOCKED', { origin: normalized })
     return callback(new Error('Not allowed by CORS'))
   },
-  credentials: true
+  credentials: true,
 }))
 
-app.use(express.json({ limit: '10mb' }))
-app.use(express.urlencoded({ extended: true }))
+app.use(express.json({ limit: '2mb' }))
+app.use(express.urlencoded({ extended: true, limit: '2mb' }))
+app.use(stripNoSqlOperators)
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 200 }))
 
 app.get('/api/health', (req, res) =>

@@ -4,6 +4,8 @@ import { OAuth2Client } from 'google-auth-library'
 import User from '../models/User.js'
 import { sendResetPasswordEmail, sendVerificationEmail } from '../services/mailer.js'
 import { isDisposableDomain, domainCanReceiveMail } from '../utils/emailCheck.js'
+import { logSecurityEvent } from '../utils/securityLogger.js'
+import { generateBase32Secret, verifyTotp, buildOtpAuthUri } from '../utils/totp.js'
 
 const signToken = (userId) =>
   jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' })
@@ -59,8 +61,12 @@ export const register = async (req, res, next) => {
       const emailError = await checkEmailIsReal(email)
       if (emailError) return res.status(400).json({ error: emailError })
     }
+    if (!password || String(password).length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters long' })
+    }
 
     const user = await User.create({ name, email, password, phone, emailVerified: true })
+    logSecurityEvent('USER_REGISTERED', { userId: String(user._id), ip: req.ip })
 
     const token = signToken(user._id)
     res.status(201).json({ user, token })
@@ -70,14 +76,88 @@ export const register = async (req, res, next) => {
 export const login = async (req, res, next) => {
   try {
     const email = req.body.email ? String(req.body.email).trim().toLowerCase() : null
-    const { password } = req.body
-    const user = await User.findOne({ email }).select('+password')
+    const { password, mfaCode } = req.body
+    const user = await User.findOne({ email }).select('+password +mfaSecret')
     if (!user || !(await user.comparePassword(password))) {
+      logSecurityEvent('LOGIN_FAILED', { email: email || 'missing', ip: req.ip })
       return res.status(401).json({ error: 'Invalid email or password' })
     }
 
+    // Enforce TOTP MFA for ADMIN accounts that have opted in
+    if (user.role === 'ADMIN' && user.mfaEnabled) {
+      if (!mfaCode) {
+        return res.status(401).json({
+          error: 'MFA verification code is required for this admin account.',
+          code: 'MFA_REQUIRED',
+        })
+      }
+      if (!verifyTotp(user.mfaSecret, mfaCode)) {
+        logSecurityEvent('ADMIN_MFA_FAILED', { userId: String(user._id), ip: req.ip })
+        return res.status(401).json({ error: 'Invalid MFA verification code' })
+      }
+    }
+
+    logSecurityEvent('LOGIN_SUCCESS', { userId: String(user._id), role: user.role, ip: req.ip })
     const token = signToken(user._id)
     res.json({ user, token })
+  } catch (err) { next(err) }
+}
+
+// Opt-in Admin MFA: Step 1 — generate secret and otpauth URI
+export const setupAdminMfa = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select('+mfaSecret')
+    if (!user) return res.status(404).json({ error: 'User not found' })
+    if (user.mfaEnabled) return res.status(400).json({ error: 'MFA is already enabled on this account' })
+
+    const secret = generateBase32Secret(20)
+    user.mfaSecret = secret
+    await user.save({ validateBeforeSave: false })
+
+    const otpauthUri = buildOtpAuthUri({
+      secret,
+      accountName: user.email || user.phone || String(user._id),
+    })
+
+    logSecurityEvent('ADMIN_MFA_SETUP_INITIATED', { userId: String(user._id), ip: req.ip })
+    res.json({ secret, otpauthUri })
+  } catch (err) { next(err) }
+}
+
+// Opt-in Admin MFA: Step 2 — verify code and enable MFA
+export const enableAdminMfa = async (req, res, next) => {
+  try {
+    const { code } = req.body
+    const user = await User.findById(req.user._id).select('+mfaSecret')
+    if (!user || !user.mfaSecret) {
+      return res.status(400).json({ error: 'Please initialize MFA setup first' })
+    }
+    if (!verifyTotp(user.mfaSecret, code)) {
+      logSecurityEvent('ADMIN_MFA_ENABLE_FAILED', { userId: String(user._id), ip: req.ip })
+      return res.status(400).json({ error: 'Invalid 6-digit verification code' })
+    }
+    user.mfaEnabled = true
+    await user.save({ validateBeforeSave: false })
+    logSecurityEvent('ADMIN_MFA_ENABLED', { userId: String(user._id), ip: req.ip })
+    res.json({ message: 'Admin MFA enabled successfully', mfaEnabled: true })
+  } catch (err) { next(err) }
+}
+
+export const disableAdminMfa = async (req, res, next) => {
+  try {
+    const { code } = req.body
+    const user = await User.findById(req.user._id).select('+mfaSecret')
+    if (!user || !user.mfaEnabled) {
+      return res.status(400).json({ error: 'MFA is not currently enabled' })
+    }
+    if (!verifyTotp(user.mfaSecret, code)) {
+      return res.status(401).json({ error: 'Invalid 6-digit verification code' })
+    }
+    user.mfaEnabled = false
+    user.mfaSecret = null
+    await user.save({ validateBeforeSave: false })
+    logSecurityEvent('ADMIN_MFA_DISABLED', { userId: String(user._id), ip: req.ip })
+    res.json({ message: 'Admin MFA disabled', mfaEnabled: false })
   } catch (err) { next(err) }
 }
 
@@ -129,8 +209,8 @@ export const updateProfile = async (req, res, next) => {
       }
 
       if (wantsPasswordChange) {
-        if (newPassword.length < 6) {
-          return res.status(400).json({ error: 'New password must be at least 6 characters' })
+        if (String(newPassword).length < 8) {
+          return res.status(400).json({ error: 'New password must be at least 8 characters' })
         }
         user.password = newPassword // hashed automatically by the pre('save') hook
       }
@@ -258,7 +338,7 @@ export const resetPassword = async (req, res, next) => {
   try {
     const { token, password } = req.body
     if (!token || !password) return res.status(400).json({ error: 'Token and new password are required' })
-    if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' })
+    if (String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' })
 
     // Trim the token to guard against trailing newlines/spaces in copied links
     const hashedToken = crypto.createHash('sha256').update(token.trim()).digest('hex')
@@ -286,36 +366,31 @@ export const resetPassword = async (req, res, next) => {
 export const googleAuth = async (req, res, next) => {
   try {
     const { credential } = req.body
-    if (!credential) return res.status(400).json({ error: 'Google credential token is required' })
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ error: 'Google credential token is required' })
+    }
+
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      logSecurityEvent('GOOGLE_AUTH_MISCONFIGURED', { ip: req.ip })
+      return res.status(503).json({ error: 'Google authentication is not configured on the server' })
+    }
 
     let payload = null
-
-    if (process.env.GOOGLE_CLIENT_ID) {
-      try {
-        const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
-        const ticket = await client.verifyIdToken({
-          idToken: credential,
-          audience: process.env.GOOGLE_CLIENT_ID,
-        })
-        payload = ticket.getPayload()
-      } catch (err) {
-        console.warn('Google token verification with CLIENT_ID failed:', err.message)
-      }
+    try {
+      const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+      const ticket = await client.verifyIdToken({
+        idToken: credential,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      })
+      payload = ticket.getPayload()
+    } catch (err) {
+      logSecurityEvent('GOOGLE_AUTH_FAILED', { ip: req.ip, message: err.message })
+      return res.status(401).json({ error: 'Invalid or expired Google authentication credential' })
     }
 
-    // Fallback if client ID is not configured or token verification with audience failed
-    if (!payload) {
-      try {
-        const client = new OAuth2Client()
-        const ticket = await client.verifyIdToken({ idToken: credential })
-        payload = ticket.getPayload()
-      } catch {
-        payload = jwt.decode(credential)
-      }
-    }
-
-    if (!payload || !payload.email) {
-      return res.status(400).json({ error: 'Invalid Google authentication credential' })
+    if (!payload || !payload.email || !payload.email_verified) {
+      logSecurityEvent('GOOGLE_AUTH_UNVERIFIED_EMAIL', { ip: req.ip })
+      return res.status(401).json({ error: 'A verified Google email address is required' })
     }
 
     const googleId = payload.sub

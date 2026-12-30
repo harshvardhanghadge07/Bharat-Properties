@@ -24,15 +24,13 @@ const setCanonical = (href) => {
 }
 
 /**
- * Lightweight, dependency-free per-page SEO: sets document.title plus
- * description/OG/Twitter meta tags on mount and restores the previous
- * title on unmount. This is a client-side-only patch — it helps Google's
- * JS-rendering pass and the browser tab title, but crawlers that don't
- * execute JS (WhatsApp, Facebook, Twitter/X link previews) won't see it.
- * Those get real per-listing tags from the backend's /prerender route
- * instead (wired up in nginx.conf).
+ * Lightweight, dependency-free per-page SEO: sets document.title,
+ * description/OG/Twitter meta tags, canonical URL, and optional JSON-LD
+ * structured data on mount.
  */
-export default function useSEO({ title, description, image, url }) {
+export default function useSEO({ title, description, image, url, jsonLd }) {
+  const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : ''
+
   useEffect(() => {
     const prevTitle = document.title
     if (title) document.title = title
@@ -55,6 +53,20 @@ export default function useSEO({ title, description, image, url }) {
       setCanonical(url)
     }
 
-    return () => { document.title = prevTitle }
-  }, [title, description, image, url])
+    let ldScript = null
+    if (jsonLdString) {
+      ldScript = document.createElement('script')
+      ldScript.type = 'application/ld+json'
+      ldScript.setAttribute('data-bp-jsonld', 'true')
+      ldScript.textContent = jsonLdString
+      document.head.appendChild(ldScript)
+    }
+
+    return () => {
+      document.title = prevTitle
+      if (ldScript && ldScript.parentNode) {
+        ldScript.parentNode.removeChild(ldScript)
+      }
+    }
+  }, [title, description, image, url, jsonLdString])
 }

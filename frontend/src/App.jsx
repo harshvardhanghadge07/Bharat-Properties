@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { trackEvent } from './utils/analytics'
 import { useAuthStore } from './store/useAuthStore'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
@@ -11,6 +12,7 @@ import CookieConsent from './components/ui/CookieConsent'
 import AIChatbot from './components/ui/AIChatbot'
 
 const Properties = lazy(() => import('./pages/Properties'))
+const CityProperties = lazy(() => import('./pages/CityProperties'))
 const NearbyMap = lazy(() => import('./pages/NearbyMap'))
 const PropertyDetail = lazy(() => import('./pages/PropertyDetail'))
 const About = lazy(() => import('./pages/About'))
@@ -42,6 +44,14 @@ function RouteFallback() {
   )
 }
 
+function PageViewTracker() {
+  const location = useLocation()
+  useEffect(() => {
+    trackEvent('page_view', { path: location.pathname })
+  }, [location.pathname])
+  return null
+}
+
 export default function App() {
   const fetchMe = useAuthStore((s) => s.fetchMe)
   const [showIntro, setShowIntro] = useState(
@@ -57,12 +67,14 @@ export default function App() {
   return (
     <BrowserRouter>
       {showIntro && <Entry3DPortal onComplete={() => setShowIntro(false)} />}
+      <PageViewTracker />
       <ScrollToTop />
       <Navbar />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/properties" element={<Properties />} />
+          <Route path="/properties/city/:citySlug" element={<CityProperties />} />
           <Route path="/map" element={<NearbyMap />} />
           <Route path="/properties/:id" element={<PropertyDetail />} />
           <Route path="/about" element={<About />} />

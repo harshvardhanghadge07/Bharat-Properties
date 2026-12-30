@@ -1,5 +1,5 @@
 import { normalizeWhatsApp, getPropertyConfig, DETAIL_FIELDS } from '../utils/propertyFields'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -13,6 +13,7 @@ import useSEO from '../hooks/useSEO'
 import { useAuthStore } from '../store/useAuthStore'
 import VerifiedBadge from '../components/ui/VerifiedBadge'
 import PropertyImage from '../components/ui/PropertyImage'
+import { trackEvent } from '../utils/analytics'
 
 export default function PropertyDetail() {
   const { id } = useParams()
@@ -38,11 +39,42 @@ export default function PropertyDetail() {
       : undefined,
     image: property?.images?.[0],
     url: property ? `${window.location.origin}/properties/${property.id}` : undefined,
+    jsonLd: property ? {
+      '@context': 'https://schema.org',
+      '@type': 'RealEstateListing',
+      name: property.title,
+      description: `${property.bedrooms ? property.bedrooms + ' BHK ' : ''}${(TYPE_LABELS[property.type] || 'Property')} in ${property.location}, ${property.city}.`,
+      url: `${window.location.origin}/properties/${property.id}`,
+      image: property.images?.[0],
+      offers: {
+        '@type': 'Offer',
+        price: Number(property.price) || 0,
+        priceCurrency: 'INR',
+        availability: property.status === 'SOLD' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: property.location,
+        addressLocality: property.city,
+        addressRegion: property.state,
+        postalCode: property.pincode || undefined,
+        addressCountry: 'IN',
+      },
+    } : undefined,
   })
+
+  useEffect(() => {
+    if (property?.id) {
+      trackEvent('property_view', { propertyId: property.id, city: property.city || '' })
+    }
+  }, [property?.id, property?.city])
 
   const inquiryMutation = useMutation({
     mutationFn: (data) => inquiryApi.create(data),
-    onSuccess: (result, variables) => setSubmitted({ ...result, propertyId: variables.propertyId }),
+    onSuccess: (result, variables) => {
+      setSubmitted({ ...result, propertyId: variables.propertyId })
+      trackEvent('inquiry', { propertyId: variables.propertyId, city: property?.city || '' })
+    },
   })
 
   const handleSubmit = (e) => {
@@ -303,6 +335,7 @@ export default function PropertyDetail() {
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('whatsapp_click', { propertyId: property.id, city: property.city || '' })}
                 className="mt-3 w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-[#05070b] font-bold py-3 rounded-lg transition-colors text-sm"
               >
                 <MessageCircle size={17} /> Chat on WhatsApp

@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-listings
+Disallow: /favorites
+Disallow: /post-property
+Disallow: /edit-property
+Disallow: /reset-password
+Disallow: /verify-email
 
-Sitemap: https://bharat-realestate.com/sitemap.xml
+Sitemap: https://www.bharat-realestate.com/sitemap.xml

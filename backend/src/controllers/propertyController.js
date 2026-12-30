@@ -2,6 +2,8 @@ import mongoose from 'mongoose'
 import Property from '../models/Property.js'
 import Inquiry from '../models/Inquiry.js'
 import { prepareListing, typeFilter } from '../utils/listingValidation.js'
+import { escapeRegex } from '../utils/sanitize.js'
+import { logSecurityEvent } from '../utils/securityLogger.js'
 const PHOTO_LIMIT = 5
 const SALE_STATUSES = ['ACTIVE', 'SOLD']
 const LIST_CACHE_TTL_MS = 30 * 1000
@@ -66,10 +68,10 @@ export const getProperties = async (req, res, next) => {
       return res.status(400).json({ error: 'Only for-sale and sold listings are supported.' })
     }
 
-    if (search) filter.$text = { $search: search }
-    if (city)   filter.city  = { $regex: city, $options: 'i' }
-    if (state)  filter.state = { $regex: state, $options: 'i' }
-    if (type)   filter.type  = typeFilter(type)
+    if (typeof search === 'string' && search.trim()) filter.$text = { $search: search.trim().slice(0, 120) }
+    if (typeof city === 'string' && city.trim())     filter.city  = { $regex: escapeRegex(city.trim().slice(0, 80)), $options: 'i' }
+    if (typeof state === 'string' && state.trim())   filter.state = { $regex: escapeRegex(state.trim().slice(0, 80)), $options: 'i' }
+    if (typeof type === 'string' && type.trim())     filter.type  = typeFilter(type)
     if (status) filter.status = status
     else        filter.status = 'ACTIVE'
     if (featured !== undefined) filter.featured = featured === 'true'
@@ -137,12 +139,11 @@ export const getProperty = async (req, res, next) => {
       return res.status(404).json({ error: 'Property not found' })
     }
 
-    // Track views for the seller's stats, but don't count the owner's own
-    // visits (e.g. opening the edit page, or checking their own listing)
+    // Track views atomically without blocking the HTTP response on property.save()
     const isOwnerViewing = req.user && String(property.owner?._id || property.owner) === String(req.user._id)
     if (!isOwnerViewing) {
       property.views = (property.views || 0) + 1
-      await property.save()
+      Property.updateOne({ _id: property._id }, { $inc: { views: 1 } }).catch(() => {})
     }
 
     res.json(property.toObject())
@@ -259,6 +260,12 @@ export const deleteProperty = async (req, res, next) => {
 
     await property.deleteOne()
     clearListCache()
+    logSecurityEvent('PROPERTY_DELETED', {
+      propertyId: String(property._id),
+      actorId: String(req.user._id),
+      actorRole: req.user.role,
+      ip: req.ip,
+    })
 
     res.json({ message: 'Property deleted successfully' })
   } catch (err) { next(err) }

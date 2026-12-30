@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Search, SlidersHorizontal, ArrowRight } from 'lucide-react'
 import { PROPERTY_TYPES, TYPE_LABELS } from '../../utils/helpers'
+import { trackEvent } from '../../utils/analytics'
 
 export default function HeroSection() {
   const [query, setQuery] = useState('')
@@ -14,6 +15,7 @@ export default function HeroSection() {
     if (query.trim()) params.set('search', query.trim())
     if (type) params.set('type', type)
     params.set('status', 'ACTIVE')
+    trackEvent('search', { query: query.trim(), city: query.trim() })
     navigate(`/properties?${params.toString()}`)
   }
 
@@ -80,7 +82,7 @@ export default function HeroSection() {
           {['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad'].map((city) => (
             <Link
               key={city}
-              to={`/properties?city=${city}`}
+              to={`/properties/city/${city.toLowerCase()}`}
               className="text-xs font-semibold px-3 py-1 rounded-full bg-[#0e131d] border border-[#20293a] text-[#94a3b8] hover:text-[#f4f7fc] hover:border-[#3b82f6]/50 transition-colors"
             >
               {city}

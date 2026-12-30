@@ -49,6 +49,10 @@ const userSchema = new mongoose.Schema({
 
   role: { type: String, enum: ['USER', 'ADMIN'], default: 'USER' },
 
+  // Optional TOTP MFA for ADMIN accounts (opt-in so existing admins aren't locked out)
+  mfaEnabled: { type: Boolean, default: false },
+  mfaSecret:  { type: String, select: false, default: null },
+
   // Saved/favorited property listings
   favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Property', default: [] }],
 

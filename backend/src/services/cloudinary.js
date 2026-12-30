@@ -9,6 +9,10 @@ cloudinary.config({
 export const uploadImage = async (filePath) => {
   const result = await cloudinary.uploader.upload(filePath, {
     folder: 'bharat-properties',
+    resource_type: 'image',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'avif'],
+    use_filename: false,
+    unique_filename: true,
     // Store the original image. Incoming transformations permanently crop/resize
     // the stored asset, so responsive sizing belongs in the frontend instead.
   })
