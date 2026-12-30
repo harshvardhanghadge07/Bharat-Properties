@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   Sparkles,
   X,
@@ -118,53 +118,159 @@ export default function AIChatbot() {
 
   const hasStartedChat = messages.length > 1
   const path = location.pathname
+  const prefersReducedMotion = useReducedMotion()
+
+  const isHomeActive = !isOpen && !myPropsSheet && path === '/'
+  const isMapActive = !isOpen && !myPropsSheet && path === '/map'
+  const isAskActive = isOpen
+  const isListActive = !isOpen && (myPropsSheet || path === '/my-listings' || path === '/post-property')
+  const isSavedActive = !isOpen && !myPropsSheet && path === '/favorites'
+
+  const activeIndex = isHomeActive
+    ? 0
+    : isMapActive
+    ? 1
+    : isAskActive
+    ? 2
+    : isListActive
+    ? 3
+    : isSavedActive
+    ? 4
+    : -1
+
+  const prevIndexRef = useRef(activeIndex)
+  const [hopKey, setHopKey] = useState(0)
+
+  useEffect(() => {
+    if (activeIndex !== -1 && prevIndexRef.current !== activeIndex) {
+      setHopKey((k) => k + 1)
+    }
+    prevIndexRef.current = activeIndex
+  }, [activeIndex])
+
+  const iconSpring = prefersReducedMotion
+    ? { duration: 0.1 }
+    : { type: 'spring', stiffness: 460, damping: 24 }
 
   return (
     <>
-      {/* ─── Centered Bottom Navigation Dock (matching video UI with Ask Bharat in the middle) ─── */}
+      {/* ─── HOP-Style Floating Liquid Glass Bottom Navigation ─── */}
       <nav
         aria-label="Quick navigation dock"
-        className="fixed bottom-0 left-0 right-0 md:bottom-4 md:left-1/2 md:-translate-x-1/2 md:w-[440px] z-[990] bg-[#0a0e17]/95 backdrop-blur-xl border-t md:border border-[#20293a] md:rounded-2xl shadow-2xl shadow-black/80 px-4 py-2"
+        className="hop-nav-glass fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[440px] z-[990] rounded-[28px] px-2 py-2"
+        style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}
       >
-        <div className="flex items-center justify-around max-w-md mx-auto relative">
-          {/* 1. Home / Feed */}
+        {/* Subtle inner specular rim reflection */}
+        <span className="hop-nav-sheen" aria-hidden="true" />
+
+        <div className="relative grid grid-cols-5 items-center h-[52px]">
+          {/* Signature HOP floating liquid-glass active bubble */}
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/5 flex items-center justify-center z-0"
+            initial={false}
+            animate={{
+              x: activeIndex >= 0 ? `${activeIndex * 100}%` : '0%',
+              opacity: activeIndex === -1 ? 0 : activeIndex === 2 ? 0.55 : 1,
+              scale: activeIndex === -1 ? 0.72 : 1,
+            }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.15 }
+                : { type: 'spring', stiffness: 380, damping: 22, mass: 0.75 }
+            }
+          >
+            <motion.span
+              key={hopKey}
+              initial={prefersReducedMotion ? false : { y: 0, scaleX: 1, scaleY: 1 }}
+              animate={
+                prefersReducedMotion
+                  ? { y: 0, scaleX: 1, scaleY: 1 }
+                  : {
+                      y: [0, -9, 1, 0],
+                      scaleX: [1, 1.18, 0.96, 1],
+                      scaleY: [1, 1.12, 0.97, 1],
+                    }
+              }
+              transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+              className="hop-active-bubble w-[60px] h-[48px] rounded-[22px]"
+            />
+          </motion.div>
+
+          {/* 1. Home */}
           <Link
             to="/"
+            onClick={() => { setIsOpen(false); setMyPropsSheet(false) }}
             aria-label="Home feed"
-            className={`flex flex-col items-center justify-center w-12 h-10 rounded-xl transition-colors ${
-              path === '/' ? 'text-[#60a5fa]' : 'text-[#64748b] hover:text-[#f4f7fc]'
+            aria-current={path === '/' ? 'page' : undefined}
+            className={`hop-nav-item relative z-10 flex flex-col items-center justify-center h-full rounded-[20px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa] ${
+              isHomeActive ? 'text-[#f4f7fc]' : 'text-[#94a3b8] hover:text-[#f4f7fc]'
             }`}
           >
-            <Search size={20} strokeWidth={path === '/' ? 2.4 : 1.9} />
-            <span className="text-[9px] font-bold mt-0.5">Home</span>
+            <motion.span
+              animate={{
+                y: isHomeActive ? -2 : 0,
+                scale: isHomeActive ? 1.1 : 1,
+              }}
+              transition={iconSpring}
+              className="flex items-center justify-center"
+            >
+              <Search
+                size={19}
+                strokeWidth={isHomeActive ? 2.4 : 1.9}
+                className={isHomeActive ? 'text-[#60a5fa] drop-shadow-[0_0_8px_rgba(96,165,250,0.75)]' : ''}
+              />
+            </motion.span>
+            <span className={`text-[9.5px] mt-0.5 transition-colors duration-200 ${isHomeActive ? 'font-extrabold text-[#f4f7fc]' : 'font-semibold'}`}>
+              Home
+            </span>
           </Link>
 
-          {/* 2. Nearby Map (within 5 km radius) */}
+          {/* 2. Map (within 5 km radius) */}
           <Link
             to="/map"
+            onClick={() => { setIsOpen(false); setMyPropsSheet(false) }}
             aria-label="Nearby properties map"
-            className={`flex flex-col items-center justify-center w-12 h-10 rounded-xl transition-colors ${
-              path === '/map' ? 'text-[#60a5fa]' : 'text-[#64748b] hover:text-[#f4f7fc]'
+            aria-current={path === '/map' ? 'page' : undefined}
+            className={`hop-nav-item relative z-10 flex flex-col items-center justify-center h-full rounded-[20px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa] ${
+              isMapActive ? 'text-[#f4f7fc]' : 'text-[#94a3b8] hover:text-[#f4f7fc]'
             }`}
           >
-            <MapIcon size={20} strokeWidth={path === '/map' ? 2.4 : 1.9} />
-            <span className="text-[9px] font-bold mt-0.5">Map</span>
+            <motion.span
+              animate={{
+                y: isMapActive ? -2 : 0,
+                scale: isMapActive ? 1.1 : 1,
+              }}
+              transition={iconSpring}
+              className="flex items-center justify-center"
+            >
+              <MapIcon
+                size={19}
+                strokeWidth={isMapActive ? 2.4 : 1.9}
+                className={isMapActive ? 'text-[#60a5fa] drop-shadow-[0_0_8px_rgba(96,165,250,0.75)]' : ''}
+              />
+            </motion.span>
+            <span className={`text-[9.5px] mt-0.5 transition-colors duration-200 ${isMapActive ? 'font-extrabold text-[#f4f7fc]' : 'font-semibold'}`}>
+              Map
+            </span>
           </Link>
 
           {/* 3. CENTER: Glowing "Ask Bharat" AI Orb Button */}
-          <div className="relative -mt-4">
+          <div className="relative z-10 flex flex-col items-center justify-center -mt-5">
             <motion.button
               type="button"
-              whileHover={{ scale: 1.07 }}
-              whileTap={{ scale: 0.94 }}
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.07, y: -2 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconSpring}
               onClick={() => { setMyPropsSheet(false); setIsOpen(true) }}
               aria-label="Open Ask Bharat AI assistant"
-              className="ask-bharat-orb w-13 h-13 w-[54px] h-[54px] rounded-full bg-gradient-to-b from-[#1e293b] to-[#0b1120] border-2 border-[#3b82f6] flex items-center justify-center text-[#f4f7fc] relative group"
+              aria-expanded={isOpen}
+              className="ask-bharat-orb w-[52px] h-[52px] rounded-full bg-gradient-to-b from-[#1e293b]/95 to-[#0b1120]/95 border-2 border-[#3b82f6] flex items-center justify-center text-[#f4f7fc] relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070b]"
             >
-              <span className="absolute inset-1 rounded-full bg-gradient-to-tr from-[#3b82f6]/25 via-[#38bdf8]/15 to-transparent pointer-events-none" />
-              <Sparkles size={22} className="text-[#60a5fa] group-hover:text-white transition-colors relative z-10" />
+              <span className="absolute inset-1 rounded-full bg-gradient-to-tr from-[#3b82f6]/30 via-[#38bdf8]/20 to-white/10 pointer-events-none" />
+              <Sparkles size={21} className="text-[#60a5fa] group-hover:text-white transition-colors relative z-10" />
             </motion.button>
-            <span className="block text-center text-[9px] font-extrabold text-[#60a5fa] mt-0.5 tracking-wide">
+            <span className="block text-center text-[9px] font-extrabold text-[#60a5fa] mt-0.5 tracking-wide drop-shadow-[0_1px_6px_rgba(59,130,246,0.5)]">
               Ask AI
             </span>
           </div>
@@ -174,33 +280,58 @@ export default function AIChatbot() {
             type="button"
             onClick={() => { setIsOpen(false); setMyPropsSheet((v) => !v) }}
             aria-label="My properties and list property"
-            className={`flex flex-col items-center justify-center w-12 h-10 rounded-xl transition-colors ${
-              path === '/my-listings' || path === '/post-property'
-                ? 'text-[#60a5fa]'
-                : 'text-[#64748b] hover:text-[#f4f7fc]'
+            aria-expanded={myPropsSheet}
+            className={`hop-nav-item relative z-10 flex flex-col items-center justify-center h-full rounded-[20px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa] ${
+              isListActive ? 'text-[#f4f7fc]' : 'text-[#94a3b8] hover:text-[#f4f7fc]'
             }`}
           >
-            <div className="relative">
-              <Building2 size={20} strokeWidth={path === '/my-listings' || path === '/post-property' ? 2.4 : 1.9} />
+            <motion.span
+              animate={{
+                y: isListActive ? -2 : 0,
+                scale: isListActive ? 1.1 : 1,
+              }}
+              transition={iconSpring}
+              className="relative flex items-center justify-center"
+            >
+              <Building2
+                size={19}
+                strokeWidth={isListActive ? 2.4 : 1.9}
+                className={isListActive ? 'text-[#60a5fa] drop-shadow-[0_0_8px_rgba(96,165,250,0.75)]' : ''}
+              />
               <Plus size={10} className="absolute -bottom-0.5 -right-1.5 bg-[#3b82f6] text-white rounded-full p-[1px]" />
-            </div>
-            <span className="text-[9px] font-bold mt-0.5">List</span>
+            </motion.span>
+            <span className={`text-[9.5px] mt-0.5 transition-colors duration-200 ${isListActive ? 'font-extrabold text-[#f4f7fc]' : 'font-semibold'}`}>
+              List
+            </span>
           </button>
 
           {/* 5. Saved / Liked Properties */}
           <Link
             to="/favorites"
+            onClick={() => { setIsOpen(false); setMyPropsSheet(false) }}
             aria-label="Saved properties"
-            className={`flex flex-col items-center justify-center w-12 h-10 rounded-xl transition-colors ${
-              path === '/favorites' ? 'text-[#60a5fa]' : 'text-[#64748b] hover:text-[#f4f7fc]'
+            aria-current={path === '/favorites' ? 'page' : undefined}
+            className={`hop-nav-item relative z-10 flex flex-col items-center justify-center h-full rounded-[20px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa] ${
+              isSavedActive ? 'text-[#f4f7fc]' : 'text-[#94a3b8] hover:text-[#f4f7fc]'
             }`}
           >
-            <Heart
-              size={20}
-              strokeWidth={path === '/favorites' ? 2.4 : 1.9}
-              className={path === '/favorites' ? 'fill-[#3b82f6] text-[#3b82f6]' : ''}
-            />
-            <span className="text-[9px] font-bold mt-0.5">Saved</span>
+            <motion.span
+              animate={{
+                y: isSavedActive ? -2 : 0,
+                scale: isSavedActive ? 1.12 : 1,
+              }}
+              transition={iconSpring}
+              className="flex items-center justify-center"
+            >
+              <Heart
+                size={19}
+                strokeWidth={isSavedActive ? 2.4 : 1.9}
+                className={isSavedActive ? 'fill-[#3b82f6] text-[#60a5fa] drop-shadow-[0_0_8px_rgba(96,165,250,0.75)]' : ''}
+              />
+            </motion.span>
+            <span className={`text-[9.5px] mt-0.5 transition-colors duration-200 ${isSavedActive ? 'font-extrabold text-[#f4f7fc]' : 'font-semibold'}`}>
+              Saved
+            </span>
           </Link>
         </div>
       </nav>
@@ -213,7 +344,7 @@ export default function AIChatbot() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setMyPropsSheet(false)}
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs z-[995] flex items-end sm:items-center justify-center p-4 pb-20 sm:pb-4"
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs z-[995] flex items-end sm:items-center justify-center p-4 pb-[calc(94px+env(safe-area-inset-bottom,0px))] sm:pb-4"
           >
             <motion.div
               initial={{ y: 40, opacity: 0 }}

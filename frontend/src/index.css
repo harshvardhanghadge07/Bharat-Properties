@@ -502,7 +502,7 @@
 }
 
 /* Footer */
-.estate-footer { border-top: 1px solid var(--estate-line); background: #070a10; padding-bottom: 84px; }
+.estate-footer { border-top: 1px solid var(--estate-line); background: #070a10; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .estate-footer-main { padding-block: 44px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 36px; }
 .estate-footer-brand {
   display: flex;
@@ -569,6 +569,58 @@
 }
 .ask-bharat-orb {
   animation: askOrbPulse 2.8s ease-in-out infinite;
+}
+
+/* HOP-Style Floating Liquid Glass Bottom Navigation */
+.hop-nav-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 29, 43, 0.58) 0%,
+    rgba(10, 14, 23, 0.68) 100%
+  );
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 20px 44px -10px rgba(0, 0, 0, 0.82),
+    0 4px 16px rgba(59, 130, 246, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.hop-nav-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.01) 38%,
+    rgba(59, 130, 246, 0.06) 72%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+.hop-active-bubble {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    rgba(96, 165, 250, 0.28) 0%,
+    rgba(59, 130, 246, 0.18) 55%,
+    rgba(29, 78, 216, 0.22) 100%
+  );
+  border: 1px solid rgba(191, 219, 254, 0.34);
+  box-shadow:
+    0 0 22px rgba(59, 130, 246, 0.38),
+    0 8px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -2px 6px rgba(59, 130, 246, 0.24);
+  will-change: transform;
+}
+
+.hop-nav-item {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Instant GPU-accelerated CSS 3D Modern Villa (replaces heavy Three.js chunk on intro) */
