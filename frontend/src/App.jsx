@@ -11,10 +11,15 @@ import ScrollToTop from './components/ui/ScrollToTop'
 import CookieConsent from './components/ui/CookieConsent'
 import AIChatbot from './components/ui/AIChatbot'
 
-const Properties = lazy(() => import('./pages/Properties'))
-const CityProperties = lazy(() => import('./pages/CityProperties'))
-const NearbyMap = lazy(() => import('./pages/NearbyMap'))
-const PropertyDetail = lazy(() => import('./pages/PropertyDetail'))
+const loadProperties = () => import('./pages/Properties')
+const loadCityProperties = () => import('./pages/CityProperties')
+const loadNearbyMap = () => import('./pages/NearbyMap')
+const loadPropertyDetail = () => import('./pages/PropertyDetail')
+
+const Properties = lazy(loadProperties)
+const CityProperties = lazy(loadCityProperties)
+const NearbyMap = lazy(loadNearbyMap)
+const PropertyDetail = lazy(loadPropertyDetail)
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Support = lazy(() => import('./pages/Support'))
@@ -62,6 +67,21 @@ export default function App() {
   // and the user object are always up-to-date from the server.
   useEffect(() => {
     if (localStorage.getItem('bp_token')) fetchMe()
+  }, [])
+
+  // Prefetch the most-visited route chunks in the background once the main page is idle
+  useEffect(() => {
+    const prefetch = () => {
+      loadNearbyMap()
+      loadProperties()
+      loadPropertyDetail()
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(prefetch, { timeout: 2500 })
+      return () => window.cancelIdleCallback?.(id)
+    }
+    const timer = setTimeout(prefetch, 1200)
+    return () => clearTimeout(timer)
   }, [])
 
   return (

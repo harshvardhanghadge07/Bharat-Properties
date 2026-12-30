@@ -6,7 +6,7 @@ import { escapeRegex } from '../utils/sanitize.js'
 import { logSecurityEvent } from '../utils/securityLogger.js'
 const PHOTO_LIMIT = 5
 const SALE_STATUSES = ['ACTIVE', 'SOLD']
-const LIST_CACHE_TTL_MS = 30 * 1000
+const LIST_CACHE_TTL_MS = 2 * 60 * 1000 // 2 min (cleared immediately on create/update/delete)
 const listCache = new Map()
 const clearListCache = () => listCache.clear()
 
@@ -52,7 +52,7 @@ export const getProperties = async (req, res, next) => {
     const cacheKey = req.originalUrl
     const cached = listCache.get(cacheKey)
     if (cached && Date.now() - cached.time < LIST_CACHE_TTL_MS) {
-      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
       return res.json(cached.payload)
     }
 
@@ -121,7 +121,7 @@ export const getProperties = async (req, res, next) => {
     if (listCache.size > 100) listCache.clear()
     listCache.set(cacheKey, { time: Date.now(), payload })
 
-    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
     res.json(payload)
   } catch (err) { next(err) }
 }

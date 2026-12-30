@@ -1,7 +1,7 @@
 import { getPropertyConfig, normalizePropertyType } from '../utils/propertyFields'
 import React, { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SlidersHorizontal, Grid3x3, List, X, ChevronDown } from 'lucide-react'
 import { propertyApi } from '../services/api'
@@ -47,10 +47,28 @@ export default function Properties() {
     limit:    12,
   }
 
+  const queryClient = useQueryClient()
+  const isDefaultListingQuery =
+    !filters.search &&
+    !filters.city &&
+    !filters.state &&
+    !filters.type &&
+    filters.status === 'ACTIVE' &&
+    !filters.minPrice &&
+    !filters.maxPrice &&
+    !filters.bedrooms &&
+    !filters.featured &&
+    filters.page === 1 &&
+    filters.sort === 'createdAt'
+
   const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } = useQuery({
     queryKey: ['properties', filters],
     queryFn: ({ signal }) => propertyApi.getAll(filters, { signal }),
     placeholderData: keepPreviousData,
+    initialData: () =>
+      isDefaultListingQuery ? queryClient.getQueryData(['properties', 'home'])?.pages?.[0] : undefined,
+    initialDataUpdatedAt: () =>
+      isDefaultListingQuery ? queryClient.getQueryState(['properties', 'home'])?.dataUpdatedAt : undefined,
   })
 
   const setFilter = (key, val) => setFilters({ [key]: val })

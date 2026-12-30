@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MapContainer,
   TileLayer,
@@ -137,9 +137,12 @@ export default function NearbyMap() {
   const [areaResults, setAreaResults] = useState([])
   const searchWrapRef = useRef(null)
 
+  const queryClient = useQueryClient()
   const { data, isLoading } = useQuery({
     queryKey: ['map-properties'],
     queryFn: ({ signal }) => propertyApi.getAll({ status: 'ACTIVE', limit: 200 }, { signal }),
+    initialData: () => queryClient.getQueryData(['properties', 'home'])?.pages?.[0],
+    initialDataUpdatedAt: 0, // always refresh full 200-listing map dataset in background
   })
 
   const locateUser = () => {
