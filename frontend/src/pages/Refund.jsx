@@ -13,7 +13,7 @@ const SECTIONS = [
   },
   {
     title: '3. Previous Payments',
-    body: `For questions or refund requests about a previous payment, contact bharatestates3@gmail.com with your registered email address and payment reference. Previous payments remain subject to the policy applicable at the time of purchase.`,
+    body: `For questions or refund requests about a previous payment, contact propyfy@gmail.com with your registered email address and payment reference. Previous payments remain subject to the policy applicable at the time of purchase.`,
   },
 ]
 

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { MapPin, BedDouble, Bath, Maximize2, Phone, Mail, Share2, Heart, ChevronLeft, ChevronRight, CheckCircle2, MessageCircle, X } from 'lucide-react'
+import { MapPin, BedDouble, Bath, Maximize2, Phone, Mail, Share2, Heart, CheckCircle2, MessageCircle, X } from 'lucide-react'
 import { propertyApi, inquiryApi } from '../services/api'
 import { formatPrice, formatArea, TYPE_COLORS, STATUS_COLORS, TYPE_LABELS } from '../utils/helpers'
 import Skeleton from '../components/ui/Skeleton'
@@ -25,6 +25,7 @@ export default function PropertyDetail() {
   const [form, setForm]         = useState({ name: '', email: '', phone: '', message: 'I am interested in this property. Please contact me.' })
   const galleryDragRef = useRef(false)
   const viewerDragRef = useRef(false)
+  const wheelLockRef = useRef(0)
 
   const { data: property, isLoading, isError, refetch } = useQuery({
     queryKey: ['property', id],
@@ -79,6 +80,27 @@ export default function PropertyDetail() {
       trackEvent('property_view', { propertyId: property.id, city: property.city || '' })
     }
   }, [property?.id, property?.city])
+
+  const imageCount = property?.images?.length || 1
+  useEffect(() => {
+    if (!isViewerOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        setIsViewerOpen(false)
+      } else if (e.key === 'ArrowRight' && imageCount > 1) {
+        setImgIdx((i) => (i + 1) % imageCount)
+      } else if (e.key === 'ArrowLeft' && imageCount > 1) {
+        setImgIdx((i) => (i - 1 + imageCount) % imageCount)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleKey)
+    }
+  }, [isViewerOpen, imageCount])
 
   const inquiryMutation = useMutation({
     mutationFn: (data) => inquiryApi.create(data),
@@ -139,6 +161,15 @@ export default function PropertyDetail() {
     }
   }
 
+  const handleSlideWheel = (e) => {
+    if (images.length <= 1) return
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) return
+    const now = Date.now()
+    if (now - wheelLockRef.current < 260) return
+    wheelLockRef.current = now
+    goToImage(imgIdx + (e.deltaX > 0 ? 1 : -1))
+  }
+
   const ownerPhone = normalizeWhatsApp(property.owner?.phone || '')
   const whatsappNumber = normalizeWhatsApp(property.whatsappNumber || '')
   const propertyConfig = getPropertyConfig(property.type)
@@ -172,19 +203,17 @@ export default function PropertyDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left: Gallery + Details */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Gallery — Swipeable Framer Motion slider (matching Home carousel) */}
-            <div className="bg-[#0e131d] border border-[#20293a] rounded-2xl overflow-hidden group">
+            {/* Gallery — Universal swipe/drag/trackpad slider (no arrow buttons) */}
+            <div className="bg-[#0e131d] border border-[#20293a] rounded-2xl overflow-hidden">
               <div
                 className="relative w-full bg-[#080c15] overflow-hidden select-none"
+                onWheel={handleSlideWheel}
                 onDragStartCapture={(e) => e.preventDefault()}
               >
                 <motion.div
-                  className={`flex ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
-                  style={{
-                    width: `${images.length * 100}%`,
-                    touchAction: 'pan-y',
-                  }}
-                  animate={{ x: `-${(imgIdx * 100) / images.length}%` }}
+                  className={`flex w-full ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                  style={{ touchAction: 'pan-y' }}
+                  animate={{ x: `-${imgIdx * 100}%` }}
                   transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
                   drag={images.length > 1 ? 'x' : false}
                   dragConstraints={{ left: 0, right: 0 }}
@@ -196,8 +225,7 @@ export default function PropertyDetail() {
                   {images.map((src, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-center bg-[#080c15] shrink-0"
-                      style={{ width: `${100 / images.length}%` }}
+                      className="w-full shrink-0 flex items-center justify-center bg-[#080c15]"
                     >
                       <PropertyImage
                         src={src}
@@ -217,25 +245,12 @@ export default function PropertyDetail() {
                   ))}
                 </motion.div>
 
-                {/* Desktop hover arrows + animated pill-dot indicators */}
+                {/* Animated pill-dot indicators + slide counter */}
                 {images.length > 1 && (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => goToImage(imgIdx - 1)}
-                      aria-label="Previous photo"
-                      className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#05070b]/80 border border-white/15 text-[#f4f7fc] rounded-full items-center justify-center backdrop-blur-md hover:bg-[#161d2b] transition-all"
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => goToImage(imgIdx + 1)}
-                      aria-label="Next photo"
-                      className="hidden md:flex opacity-0 group-hover:opacity-100 focus:opacity-100 absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#05070b]/80 border border-white/15 text-[#f4f7fc] rounded-full items-center justify-center backdrop-blur-md hover:bg-[#161d2b] transition-all"
-                    >
-                      <ChevronRight size={18} />
-                    </button>
+                    <div className="absolute bottom-3 right-3 bg-[#05070b]/70 backdrop-blur-md border border-white/10 text-[#f4f7fc] text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums">
+                      {imgIdx + 1} / {images.length}
+                    </div>
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#05070b]/55 backdrop-blur-md px-2.5 py-1.5 rounded-full">
                       {images.map((_, i) => (
                         <button
@@ -437,73 +452,70 @@ export default function PropertyDetail() {
         <SimilarProperties property={property} />
       </div>
 
-      {/* Full-screen Swipeable Image Viewer */}
+      {/* Full-screen Swipeable Image Viewer (above Navbar & bottom dock) */}
       {isViewerOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-black/95 overflow-hidden flex items-center justify-center select-none"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${property.title} photos`}
+          className="fixed inset-0 z-[1200] bg-black/98 overflow-hidden select-none"
+          onWheel={handleSlideWheel}
           onDragStartCapture={(e) => e.preventDefault()}
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !viewerDragRef.current) setIsViewerOpen(false)
-          }}
         >
-          <button
-            type="button"
-            onClick={() => setIsViewerOpen(false)}
-            aria-label="Close fullscreen viewer"
-            className="fixed top-4 right-4 text-white/75 hover:text-white transition-colors z-20 p-2 rounded-full bg-white/10"
-          >
-            <X size={26} />
-          </button>
+          {/* Top bar: counter + close */}
+          <div className="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-6 py-4 pointer-events-none">
+            {images.length > 1 ? (
+              <span className="pointer-events-auto bg-white/10 backdrop-blur-md border border-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-full tabular-nums">
+                {imgIdx + 1} / {images.length}
+              </span>
+            ) : <span />}
+            <button
+              type="button"
+              onClick={() => setIsViewerOpen(false)}
+              aria-label="Close fullscreen viewer"
+              className="pointer-events-auto text-white/85 hover:text-white transition-colors p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15"
+            >
+              <X size={22} />
+            </button>
+          </div>
 
-          <motion.div
-            className={`w-full flex items-center ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
-            style={{ width: `${images.length * 100}%`, touchAction: 'pan-y' }}
-            animate={{ x: `-${(imgIdx * 100) / images.length}%` }}
-            transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
-            drag={images.length > 1 ? 'x' : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.18}
-            dragMomentum={false}
-            onDragStart={() => { viewerDragRef.current = true }}
-            onDragEnd={handleViewerDragEnd}
-          >
-            {images.map((src, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-center px-4 py-12 shrink-0"
-                style={{ width: `${100 / images.length}%` }}
-                onClick={(e) => {
-                  if (e.target === e.currentTarget && !viewerDragRef.current) setIsViewerOpen(false)
-                }}
-              >
-                <img
-                  src={src}
-                  alt={`${property.title} - photo ${i + 1}`}
-                  className="max-h-[85vh] w-auto max-w-full object-contain rounded-lg"
-                />
-              </div>
-            ))}
-          </motion.div>
+          {/* 1-photo-at-a-time fullscreen slide track (w-full shrink-0 prevents squeezing) */}
+          <div className="w-full h-full overflow-hidden">
+            <motion.div
+              className={`flex w-full h-full ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+              style={{ touchAction: 'pan-y' }}
+              animate={{ x: `-${imgIdx * 100}%` }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
+              drag={images.length > 1 ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.18}
+              dragMomentum={false}
+              onDragStart={() => { viewerDragRef.current = true }}
+              onDragEnd={handleViewerDragEnd}
+            >
+              {images.map((src, i) => (
+                <div
+                  key={i}
+                  className="w-full h-full shrink-0 flex items-center justify-center p-4 sm:p-10"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget && !viewerDragRef.current) setIsViewerOpen(false)
+                  }}
+                >
+                  <img
+                    src={src}
+                    alt={`${property.title} - photo ${i + 1}`}
+                    draggable={false}
+                    className="max-h-[86vh] max-w-[96vw] w-auto h-auto object-contain rounded-lg shadow-2xl"
+                  />
+                </div>
+              ))}
+            </motion.div>
+          </div>
 
+          {/* Bottom pill-dot indicators & subtle gesture hint */}
           {images.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => goToImage(imgIdx - 1)}
-                aria-label="Previous photo"
-                className="hidden md:flex fixed left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full items-center justify-center text-white transition-colors z-20"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                type="button"
-                onClick={() => goToImage(imgIdx + 1)}
-                aria-label="Next photo"
-                className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full items-center justify-center text-white transition-colors z-20"
-              >
-                <ChevronRight size={24} />
-              </button>
-              <div className="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full">
+            <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-2 rounded-full">
                 {images.map((_, i) => (
                   <button
                     key={i}
@@ -511,12 +523,15 @@ export default function PropertyDetail() {
                     onClick={() => setImgIdx(i)}
                     aria-label={`Go to photo ${i + 1}`}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === imgIdx ? 'w-5 bg-[#3b82f6]' : 'w-1.5 bg-white/45'
+                      i === imgIdx ? 'w-6 bg-[#3b82f6]' : 'w-1.5 bg-white/45 hover:bg-white/80'
                     }`}
                   />
                 ))}
               </div>
-            </>
+              <span className="text-[10px] font-semibold tracking-wider uppercase text-white/45">
+                Swipe, drag, or use arrow keys
+              </span>
+            </div>
           )}
         </div>
       )}

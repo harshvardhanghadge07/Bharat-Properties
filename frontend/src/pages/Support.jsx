@@ -379,7 +379,7 @@ export default function Support() {
               </p>
             </div>
             <a
-              href="https://wa.me/919359854302?text=Hi%20Bharat%20Properties%20Support,%20I%20need%20help%20with..."
+              href="https://wa.me/918087695809?text=Hi%20Bharat%20Properties%20Support,%20I%20need%20help%20with..."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-white py-2.5 px-4 rounded-lg text-xs font-bold transition-colors"
@@ -399,10 +399,10 @@ export default function Support() {
               </p>
             </div>
             <a
-              href="mailto:bharatestates3@gmail.com"
+              href="mailto:propyfy@gmail.com"
               className="btn-primary justify-center py-2.5 px-4 text-xs"
             >
-              bharatestates3@gmail.com
+              propyfy@gmail.com
             </a>
           </div>
 
@@ -417,10 +417,10 @@ export default function Support() {
               </p>
             </div>
             <a
-              href="tel:+919359854302"
+              href="tel:+918087695809"
               className="btn-outline justify-center py-2.5 px-4 text-xs"
             >
-              +91 9359854302
+              +91 8087695809
             </a>
           </div>
         </div>

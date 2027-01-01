@@ -118,7 +118,7 @@ const sendEmail = async ({ to, subject, html, devLog, replyTo }) => {
   const brevoSmtp = getBrevoSmtpTransporter()
   if (brevoSmtp) {
     try {
-      const smtpFrom = process.env.BREVO_FROM || 'Bharat Properties <bharatestates3@gmail.com>'
+      const smtpFrom = process.env.BREVO_FROM || 'Bharat Properties <propyfy@gmail.com>'
       await brevoSmtp.sendMail({ from: smtpFrom, to, subject, html, replyTo })
       console.log(`✅ Email sent via Brevo SMTP to: ${to}`)
       return true

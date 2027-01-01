@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="estate-footer">
       <div className="estate-container">
         <div className="estate-footer-main">
-          <div><Link to="/" className="estate-footer-brand"><Building2 size={24} strokeWidth={1.2} /><span>BHARAT <small>PROPERTIES</small></span></Link><p>Good spaces. New beginnings.</p><a className="estate-footer-contact" href="mailto:bharatestates3@gmail.com">bharatestates3@gmail.com <ArrowUpRight size={13} /></a><a className="estate-footer-contact" href="tel:+919359854302">+91 9359854302</a></div>
+          <div><Link to="/" className="estate-footer-brand"><Building2 size={24} strokeWidth={1.2} /><span>BHARAT <small>PROPERTIES</small></span></Link><p>Good spaces. New beginnings.</p><a className="estate-footer-contact" href="mailto:propyfy@gmail.com">propyfy@gmail.com <ArrowUpRight size={13} /></a><a className="estate-footer-contact" href="tel:+918087695809">+91 8087695809</a></div>
           <div className="estate-footer-links"><Link to="/properties">Explore properties</Link><Link to="/post-property">List your property</Link><Link to="/about">Our story</Link><Link to="/contact">Get in touch</Link><Link to="/support">Help & support</Link></div>
           <div className="estate-footer-links"><span className="estate-eyebrow">Find your city</span>{['Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad'].map((city) => <Link key={city} to={`/properties?city=${city}`}>{city}</Link>)}</div>
         </div>
