@@ -1,5 +1,6 @@
 import { normalizeWhatsApp, getPropertyConfig, DETAIL_FIELDS } from '../utils/propertyFields'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -452,13 +453,14 @@ export default function PropertyDetail() {
         <SimilarProperties property={property} />
       </div>
 
-      {/* Full-screen Swipeable Image Viewer (above Navbar & bottom dock) */}
-      {isViewerOpen && (
+      {/* Full-screen Swipeable Image Viewer (portaled to body with solid black backdrop) */}
+      {isViewerOpen && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`${property.title} photos`}
-          className="fixed inset-0 z-[1200] bg-black/98 overflow-hidden select-none"
+          className="fixed inset-0 z-[9999] bg-black overflow-hidden select-none"
+          style={{ backgroundColor: '#000000' }}
           onWheel={handleSlideWheel}
           onDragStartCapture={(e) => e.preventDefault()}
         >
@@ -473,13 +475,13 @@ export default function PropertyDetail() {
               type="button"
               onClick={() => setIsViewerOpen(false)}
               aria-label="Close fullscreen viewer"
-              className="pointer-events-auto text-white/85 hover:text-white transition-colors p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15"
+              className="pointer-events-auto text-white/90 hover:text-white transition-colors p-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20"
             >
               <X size={22} />
             </button>
           </div>
 
-          {/* 1-photo-at-a-time fullscreen slide track (w-full shrink-0 prevents squeezing) */}
+          {/* 1-photo-at-a-time fullscreen slide track */}
           <div className="w-full h-full overflow-hidden">
             <motion.div
               className={`flex w-full h-full ${images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
@@ -496,7 +498,7 @@ export default function PropertyDetail() {
               {images.map((src, i) => (
                 <div
                   key={i}
-                  className="w-full h-full shrink-0 flex items-center justify-center p-4 sm:p-10"
+                  className="w-full h-full shrink-0 flex items-center justify-center px-3 sm:px-10 pt-16 pb-20"
                   onClick={(e) => {
                     if (e.target === e.currentTarget && !viewerDragRef.current) setIsViewerOpen(false)
                   }}
@@ -505,7 +507,7 @@ export default function PropertyDetail() {
                     src={src}
                     alt={`${property.title} - photo ${i + 1}`}
                     draggable={false}
-                    className="max-h-[86vh] max-w-[96vw] w-auto h-auto object-contain rounded-lg shadow-2xl"
+                    className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl"
                   />
                 </div>
               ))}
@@ -515,7 +517,7 @@ export default function PropertyDetail() {
           {/* Bottom pill-dot indicators & subtle gesture hint */}
           {images.length > 1 && (
             <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
-              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-2 rounded-full">
+              <div className="flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 px-3 py-2 rounded-full">
                 {images.map((_, i) => (
                   <button
                     key={i}
@@ -528,12 +530,13 @@ export default function PropertyDetail() {
                   />
                 ))}
               </div>
-              <span className="text-[10px] font-semibold tracking-wider uppercase text-white/45">
+              <span className="text-[10px] font-semibold tracking-wider uppercase text-white/50">
                 Swipe, drag, or use arrow keys
               </span>
             </div>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

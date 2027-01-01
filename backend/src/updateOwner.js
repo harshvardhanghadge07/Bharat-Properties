@@ -10,7 +10,7 @@ dotenv.config()
 
 const OWNER = {
   name: 'Tanuj Misal',
-  email: 'bharatestates3@gmail.com',
+  email: 'propyfy@gmail.com',
   password: 'kedarnath3',
   phone: '',
   role: 'ADMIN',
