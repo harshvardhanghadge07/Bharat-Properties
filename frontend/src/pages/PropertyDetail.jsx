@@ -40,25 +40,37 @@ export default function PropertyDetail() {
     url: property ? `${window.location.origin}/properties/${property.id}` : undefined,
     jsonLd: property ? {
       '@context': 'https://schema.org',
-      '@type': 'RealEstateListing',
-      name: property.title,
-      description: `${property.bedrooms ? property.bedrooms + ' BHK ' : ''}${(TYPE_LABELS[property.type] || 'Property')} in ${property.location}, ${property.city}.`,
-      url: `${window.location.origin}/properties/${property.id}`,
-      image: property.images?.[0],
-      offers: {
-        '@type': 'Offer',
-        price: Number(property.price) || 0,
-        priceCurrency: 'INR',
-        availability: property.status === 'SOLD' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-      },
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: property.location,
-        addressLocality: property.city,
-        addressRegion: property.state,
-        postalCode: property.pincode || undefined,
-        addressCountry: 'IN',
-      },
+      '@graph': [
+        {
+          '@type': 'RealEstateListing',
+          name: property.title,
+          description: `${property.bedrooms ? property.bedrooms + ' BHK ' : ''}${(TYPE_LABELS[property.type] || 'Property')} in ${property.location}, ${property.city}.`,
+          url: `${window.location.origin}/properties/${property.id}`,
+          image: property.images?.[0],
+          offers: {
+            '@type': 'Offer',
+            price: Number(property.price) || 0,
+            priceCurrency: 'INR',
+            availability: property.status === 'SOLD' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+          },
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: property.location,
+            addressLocality: property.city,
+            addressRegion: property.state,
+            postalCode: property.pincode || undefined,
+            addressCountry: 'IN',
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${window.location.origin}/` },
+            { '@type': 'ListItem', position: 2, name: 'Properties', item: `${window.location.origin}/properties` },
+            { '@type': 'ListItem', position: 3, name: property.title, item: `${window.location.origin}/properties/${property.id}` },
+          ],
+        },
+      ],
     } : undefined,
   })
 

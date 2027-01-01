@@ -48,10 +48,22 @@ export default function CityProperties() {
     url: canonicalUrl,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: `Properties for Sale in ${cityName}`,
-      description: `Verified real estate listings for sale in ${cityName}, India.`,
-      url: canonicalUrl,
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: `Properties for Sale in ${cityName}`,
+          description: `Verified real estate listings for sale in ${cityName}, India.`,
+          url: canonicalUrl,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.bharat-realestate.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Properties', item: 'https://www.bharat-realestate.com/properties' },
+            { '@type': 'ListItem', position: 3, name: cityName, item: canonicalUrl },
+          ],
+        },
+      ],
     },
   })
 

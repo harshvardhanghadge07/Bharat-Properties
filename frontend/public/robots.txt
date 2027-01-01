@@ -9,4 +9,40 @@ Disallow: /edit-property
 Disallow: /reset-password
 Disallow: /verify-email
 
+# Explicitly allow major AI search and answer engines on public pages
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-listings
+Disallow: /favorites
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-listings
+Disallow: /favorites
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-listings
+Disallow: /favorites
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-listings
+Disallow: /favorites
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /my-listings
+Disallow: /favorites
+
 Sitemap: https://www.bharat-realestate.com/sitemap.xml

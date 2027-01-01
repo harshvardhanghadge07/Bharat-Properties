@@ -1,0 +1,35 @@
+# Bharat Properties
+
+> Bharat Properties (https://www.bharat-realestate.com/) is an Indian real estate portal connecting buyers directly with property owners across India. Browse verified apartments, houses, villas, residential plots, agricultural land, and commercial properties with zero brokerage.
+
+## Key Features
+- Direct Owner Listings: Buyers contact property owners directly via inquiry form or WhatsApp.
+- 5 km Nearby Property Map: Interactive map view at https://www.bharat-realestate.com/map pinning active listings within a 5 km radius of the user's location (with adjustable 2, 5, 10, 25 km, and All India views).
+- Ask Bharat AI: Built-in AI property assistant helping users search live listings by city, budget, property type, and calculate EMIs.
+- Free Property Listing: Owners can list properties directly at https://www.bharat-realestate.com/post-property with up to 5 photos and map pin selection.
+
+## Primary Pages
+- [Home](https://www.bharat-realestate.com/): Featured listings, search, category filters, and saved watchlist.
+- [Browse Properties](https://www.bharat-realestate.com/properties): Full searchable directory with state, city, property type, price range, and BHK filters.
+- [Nearby Map (5 km)](https://www.bharat-realestate.com/map): Location-based property discovery map.
+- [List a Property](https://www.bharat-realestate.com/post-property): Guided property submission form for owners.
+- [Support & Help](https://www.bharat-realestate.com/support): Help center and contact information.
+- [About](https://www.bharat-realestate.com/about): Platform overview and mission.
+
+## City Landing Pages
+- [Mumbai](https://www.bharat-realestate.com/properties/city/mumbai)
+- [Delhi](https://www.bharat-realestate.com/properties/city/delhi)
+- [Bengaluru](https://www.bharat-realestate.com/properties/city/bengaluru)
+- [Pune](https://www.bharat-realestate.com/properties/city/pune)
+- [Hyderabad](https://www.bharat-realestate.com/properties/city/hyderabad)
+- [Chennai](https://www.bharat-realestate.com/properties/city/chennai)
+- [Kolkata](https://www.bharat-realestate.com/properties/city/kolkata)
+- [Ahmedabad](https://www.bharat-realestate.com/properties/city/ahmedabad)
+- [Jaipur](https://www.bharat-realestate.com/properties/city/jaipur)
+- [Nagpur](https://www.bharat-realestate.com/properties/city/nagpur)
+- [Noida](https://www.bharat-realestate.com/properties/city/noida)
+- [Gurugram](https://www.bharat-realestate.com/properties/city/gurugram)
+
+## Structured Data & Discovery
+- XML Sitemap: https://www.bharat-realestate.com/sitemap.xml
+- Robots Policy: https://www.bharat-realestate.com/robots.txt

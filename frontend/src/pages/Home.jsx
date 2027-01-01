@@ -5,10 +5,12 @@ import { ArrowUpRight, Building2, Home as HomeIcon, Trees, Store, Heart } from '
 import HeroSection from '../components/sections/HeroSection'
 import FeaturedProperties from '../components/sections/FeaturedProperties'
 import CTABanner from '../components/sections/CTABanner'
+import HomeFaqSection, { HOME_FAQS } from '../components/sections/HomeFaqSection'
 import PropertyCard3D from '../components/3d/PropertyCard3D'
 import Skeleton from '../components/ui/Skeleton'
 import { propertyApi, favoriteApi } from '../services/api'
 import useHomeProperties from '../hooks/useHomeProperties'
+import useSEO from '../hooks/useSEO'
 import { useAuthStore } from '../store/useAuthStore'
 
 const collections = [
@@ -23,6 +25,46 @@ export default function Home() {
   const { isAuthenticated } = useAuthStore()
   const [selectedType, setSelectedType] = useState('')
   const [sortBy, setSortBy] = useState('createdAt')
+
+  useSEO({
+    title: 'Bharat Properties – Buy & Sell Verified Property Across India',
+    description:
+      'Find verified apartments, villas, plots, and commercial properties directly from owners across India. Explore our 5 km nearby map and Ask Bharat AI.',
+    url: 'https://www.bharat-realestate.com/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          name: 'Bharat Properties',
+          url: 'https://www.bharat-realestate.com/',
+          logo: 'https://www.bharat-realestate.com/og-image.jpg',
+          areaServed: { '@type': 'Country', name: 'India' },
+        },
+        {
+          '@type': 'WebSite',
+          name: 'Bharat Properties',
+          url: 'https://www.bharat-realestate.com/',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: 'https://www.bharat-realestate.com/properties?search={search_term_string}',
+            'query-input': 'required name=search_term_string',
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: HOME_FAQS.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
+        },
+      ],
+    },
+  })
 
   const isDefaultView = !selectedType && sortBy === 'createdAt'
 
@@ -180,6 +222,8 @@ export default function Home() {
           </div>
         )}
       </section>
+
+      <HomeFaqSection />
     </main>
   )
 }
